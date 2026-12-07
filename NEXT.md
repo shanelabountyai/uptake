@@ -1,5 +1,19 @@
 # NEXT
 
+## ▶ 2026-12-07 (local, attended): Phase 4 decisions answered by Shane in session
+
+**Open item for the next session: Phase 4, following `docs/uptake/PHASE-4-PLAN.md`.** Start a new branch `phase-4` from `phase-3` (PRs #1 to #4 are still unmerged drafts) and open a draft PR with base `phase-3`. Model: **Sonnet** (Shane's pick); switch to Opus only if the seed forces a service change.
+
+Shane took all 3 defaults, recorded as D-078 to D-080:
+- D-078: the seed's today is the real today, every date shifted relative to it.
+- D-079: the seed goes through the template's demo hook, so `/demo` shows Quillfeather.
+- D-080: draft the exec brief and LinkedIn posts in Phase 4.
+
+### You:
+
+1. **You:** merge #1, #2, #3, then #4. Phase 4 does not wait on the merges.
+2. **You:** the template `CLONES.md` row and the Nightly scan list are still open.
+
 ## ▶ 2026-12-07 (local, attended, Claude Opus 5.5): Phase 3 built on branch `phase-3`, draft PR base `phase-2`. Stopped at the Phase 3 gate.
 
 **Open item for the next session:** none until Shane has reviewed Phase 3 and `docs/uptake/PHASE-4-PLAN.md` (3 Decisions). After that, Phase 4 by that plan. Model: Sonnet fits most of it (seed, specs, documents); use Opus if the seed needs a service change.
