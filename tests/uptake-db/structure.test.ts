@@ -13,8 +13,8 @@ const models = [...schema.matchAll(/^model (\w+) \{([\s\S]*?)^\}/gm)].map(([, na
 const DERIVED = /stall|flag|reason|rate|percent|pct|bps|ratio|due|overdue|stuck|fresh|adoption|score/i;
 
 describe('AC-7 schema holds facts only', () => {
-  it('finds the five uptake tables', () => {
-    expect(models.map((m) => m.name)).toEqual(['UseCase', 'StageChange', 'RosterEntry', 'CheckIn', 'Blocker']);
+  it('finds the six uptake tables', () => {
+    expect(models.map((m) => m.name)).toEqual(['UseCase', 'StageChange', 'RosterEntry', 'CheckIn', 'Blocker', 'AssistSuggestion']);
   });
 
   it('no column is named like a derived value', () => {
