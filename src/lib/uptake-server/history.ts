@@ -3,13 +3,28 @@ import type { Tx } from '@/core/db/rls';
 import type { History, Stage } from '@/lib/uptake/history';
 import { fromDate, fromDateOrNull } from './days';
 
+const include = { stageChanges: true, roster: true, checkIns: true, blockers: true } as const;
+
 export async function loadHistory(tx: Tx, orgId: string, useCaseId: string) {
-  const useCase = await tx.useCase.findFirst({
-    where: { id: useCaseId, orgId },
-    include: { stageChanges: true, roster: true, checkIns: true, blockers: true },
-  });
-  if (!useCase) return null;
-  const history: History = {
+  const useCase = await tx.useCase.findFirst({ where: { id: useCaseId, orgId }, include });
+  return useCase && { useCase, history: historyOf(useCase) };
+}
+
+/** Every use case in the org with its history, in one query (the list and the portfolio). */
+export async function loadAll(tx: Tx, orgId: string) {
+  const rows = await tx.useCase.findMany({ where: { orgId }, include, orderBy: [{ name: 'asc' }, { id: 'asc' }] });
+  return rows.map((useCase) => ({ useCase, history: historyOf(useCase) }));
+}
+
+type Loaded = NonNullable<Awaited<ReturnType<Tx['useCase']['findFirst']>>> & {
+  stageChanges: { to: string; effectiveOn: Date; sequence: number }[];
+  roster: { id: string; addedOn: Date; removedOn: Date | null; trainedOn: Date | null }[];
+  checkIns: { id: string; periodStart: Date; periodEnd: Date; activeCount: number; note: string; recordedOn: Date; byOwner: boolean; supersedesId: string | null }[];
+  blockers: { id: string; type: string; title: string; note: string | null; openedOn: Date; resolvedOn: Date | null; reopensId: string | null }[];
+};
+
+function historyOf(useCase: Loaded): History {
+  return {
     ownerNamed: useCase.businessOwnerId !== null,
     sponsorNamed: useCase.sponsorId !== null,
     stageChanges: useCase.stageChanges.map((s) => ({ to: s.to as Stage, effectiveOn: fromDate(s.effectiveOn), sequence: s.sequence })),
@@ -34,5 +49,4 @@ export async function loadHistory(tx: Tx, orgId: string, useCaseId: string) {
       reopens: b.reopensId,
     })),
   };
-  return { useCase, history };
 }

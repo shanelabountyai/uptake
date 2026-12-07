@@ -5,6 +5,7 @@
 import { notFound } from 'next/navigation';
 import { audit } from '@/core/audit';
 import { now } from '@/core/clock';
+import { Refused } from '@/core/errors';
 import { withOrg, type Tx } from '@/core/db/rls';
 import type { Role } from '@/generated/prisma/enums';
 import { checkBlocker, type BlockerCode } from '@/lib/uptake/blocker';
@@ -12,18 +13,20 @@ import { checkCheckIn, type CheckInCode, type CheckInDraft } from '@/lib/uptake/
 import { stagePosition, type History, type Stage } from '@/lib/uptake/history';
 import { checkTransition, type TransitionCode, type TransitionRequest } from '@/lib/uptake/lifecycle';
 import { checkRosterEntry, type RosterCode } from '@/lib/uptake/roster';
-import type { Day } from '@/lib/uptake/days';
+import { isCurrent } from '@/lib/uptake/history';
+import { parseDay, type Day } from '@/lib/uptake/days';
+import { assistBlockerType, assistSummary, type AssistModel } from './assist';
 import { dayIn, fromDate, toDate } from './days';
 import { loadHistory } from './history';
 import { rules } from './rules';
 
 export type Actor = { orgId: string; userId: string; role: Role };
-export type Result<C extends string> = { ok: true; id: string } | { ok: false; codes: C[] };
+export type Result<C extends string> = { ok: true; id: string } | { ok: false; codes: C[]; rosterSize?: number };
 
-/** A member the row facts do not allow (PRD §12). Phase 3 turns it into a refusal on the form. */
-export class NotAllowed extends Error {
+/** A member the row facts do not allow (PRD §12). A Refused, so orgAction shows it on the form and nothing changes (D-070). */
+export class NotAllowed extends Refused {
   constructor(readonly what: string) {
-    super(`Not allowed: ${what}`);
+    super(`Only the use case's owner or a lead may do this (${what}).`);
   }
 }
 
@@ -61,9 +64,11 @@ export async function createUseCase(a: Actor, input: { name: string; description
   });
 }
 
-export function changeStage(a: Actor, useCaseId: string, req: TransitionRequest): Promise<Result<TransitionCode>> {
+/** BAD_DATE is the write path's own code (D-071), reported alone before the engine, which is handed only valid days. */
+export function changeStage(a: Actor, useCaseId: string, req: TransitionRequest): Promise<Result<TransitionCode | 'BAD_DATE'>> {
   return onUseCase(a, useCaseId, async (tx, uc, h, day) => {
     if (!mayWrite(a, uc)) throw new NotAllowed('usecase.stage');
+    if (parseDay(req.effectiveOn) === null) return { ok: false as const, codes: ['BAD_DATE' as const] };
     const res = checkTransition(h, req, day, rules.limits);
     if (!res.allowed) {
       // AC-11: nothing uptake-owned changes; the refusal is still on the audit trail.
@@ -86,7 +91,10 @@ export function changeStage(a: Actor, useCaseId: string, req: TransitionRequest)
 export function recordCheckIn(a: Actor, useCaseId: string, d: CheckInDraft): Promise<Result<CheckInCode>> {
   return onUseCase(a, useCaseId, async (tx, uc, h, day) => {
     if (!mayWrite(a, uc)) throw new NotAllowed('checkin.record');
+    // D-072: a supersedes id that is not this use case's check-in is notFound, like any other foreign id (INV-03/04).
+    if (d.supersedes && !h.checkIns.some((c) => c.id === d.supersedes)) notFound();
     const codes = checkCheckIn(h, d, day, rules.limits);
+    if (codes.includes('COUNT_EXCEEDS_ROSTER')) return { ok: false as const, codes, rosterSize: h.roster.filter((e) => isCurrent(e, d.periodEnd)).length };
     if (codes.length) return { ok: false as const, codes };
     const c = await tx.checkIn.create({
       data: {
@@ -107,17 +115,24 @@ export function recordCheckIn(a: Actor, useCaseId: string, d: CheckInDraft): Pro
   });
 }
 
-export type OpenBlockerDraft = { type: string; title: string; note?: string | null; openedOn: Day; reopens?: string | null };
+/** `assistShown`: a type suggestion was on screen when the person chose; their choice is recorded against it (D-074). */
+export type OpenBlockerDraft = { type: string; title: string; note?: string | null; openedOn: Day; reopens?: string | null; assistShown?: boolean };
 
 export function openBlocker(a: Actor, useCaseId: string, d: OpenBlockerDraft): Promise<Result<BlockerCode>> {
   return onUseCase(a, useCaseId, async (tx, uc, h) => {
     if (!mayWrite(a, uc) && uc.sponsorId !== a.userId) throw new NotAllowed('blocker.open');
+    if (d.reopens && !h.blockers.some((b) => b.id === d.reopens)) notFound(); // D-072
     const codes = checkBlocker({ ...d, resolvedOn: null }, rules.types, h.blockers);
     if (codes.length) return { ok: false as const, codes };
     const b = await tx.blocker.create({
       data: { orgId: a.orgId, useCaseId, type: d.type, title: d.title, note: d.note ?? null, openedOn: toDate(d.openedOn), reopensId: d.reopens ?? null, openedById: a.userId },
     });
     await audit(a, 'blocker.opened', target(useCaseId, { useCaseId, blockerId: b.id, type: d.type, reopensId: d.reopens ?? null }), tx);
+    if (d.assistShown) {
+      // Recomputed from what was submitted, never taken from the form. No suggestion means nothing to accept or decline.
+      const s = assistBlockerType(`${d.title} ${d.note ?? ''}`.trim(), assistModel);
+      if (s.value !== null) await decide(tx, a, useCaseId, { kind: 'blocker_type', source: s.source, output: s.value, decision: s.value === d.type ? 'accepted' : 'declined', blockerId: b.id });
+    }
     return { ok: true as const, id: b.id };
   });
 }
@@ -139,11 +154,11 @@ export function resolveBlocker(a: Actor, useCaseId: string, blockerId: string, r
 export type RosterInput = { personName: string; userId?: string | null; addedOn: Day; trainedOn?: Day | null };
 
 export function addToRoster(a: Actor, useCaseId: string, d: RosterInput): Promise<Result<RosterCode>> {
-  return onUseCase(a, useCaseId, async (tx, uc) => {
+  return onUseCase(a, useCaseId, async (tx, uc, _h, day) => {
     if (!mayWrite(a, uc)) throw new NotAllowed('roster.add');
-    const codes = checkRosterEntry(d);
+    if (d.userId) await requireMember(tx, a.orgId, d.userId); // a foreign id is notFound before any other answer (INV-03)
+    const codes = checkRosterEntry(d, day);
     if (codes.length) return { ok: false as const, codes };
-    if (d.userId) await requireMember(tx, a.orgId, d.userId);
     const r = await tx.rosterEntry.create({
       data: {
         orgId: a.orgId,
@@ -172,11 +187,11 @@ const asDraft = (r: { personName: string; addedOn: Date; removedOn: Date | null;
 });
 
 export function removeFromRoster(a: Actor, useCaseId: string, entryId: string, removedOn: Day): Promise<Result<RosterCode>> {
-  return onUseCase(a, useCaseId, async (tx, uc) => {
+  return onUseCase(a, useCaseId, async (tx, uc, _h, day) => {
     if (!mayWrite(a, uc)) throw new NotAllowed('roster.remove');
     const r = await rosterRow(tx, useCaseId, entryId);
     if (r.removedOn) return { ok: false as const, codes: ['ALREADY_REMOVED' as const] };
-    const codes = checkRosterEntry({ ...asDraft(r), removedOn });
+    const codes = checkRosterEntry({ ...asDraft(r), removedOn }, day);
     if (codes.length) return { ok: false as const, codes };
     await tx.rosterEntry.update({ where: { id: entryId }, data: { removedOn: toDate(removedOn) } });
     await audit(a, 'roster.removed', target(useCaseId, { useCaseId, rosterEntryId: entryId, removedOn }), tx);
@@ -186,15 +201,35 @@ export function removeFromRoster(a: Actor, useCaseId: string, entryId: string, r
 
 /** The owner or a lead, or the participant on their own seat (PRD §12). */
 export function recordTraining(a: Actor, useCaseId: string, entryId: string, trainedOn: Day): Promise<Result<RosterCode>> {
-  return onUseCase(a, useCaseId, async (tx, uc) => {
+  return onUseCase(a, useCaseId, async (tx, uc, _h, day) => {
     const r = await rosterRow(tx, useCaseId, entryId);
     if (!mayWrite(a, uc) && r.userId !== a.userId) throw new NotAllowed('roster.training');
     if (r.trainedOn) return { ok: false as const, codes: ['ALREADY_TRAINED' as const] };
-    const codes = checkRosterEntry({ ...asDraft(r), trainedOn });
+    const codes = checkRosterEntry({ ...asDraft(r), trainedOn }, day);
     if (codes.length) return { ok: false as const, codes };
     await tx.rosterEntry.update({ where: { id: entryId }, data: { trainedOn: toDate(trainedOn), trainingRecordedById: a.userId } });
     await audit(a, 'roster.training_recorded', target(useCaseId, { useCaseId, rosterEntryId: entryId, trainedOn }), tx);
     return { ok: true as const, id: entryId };
+  });
+}
+
+// undefined: the rules' setting (rules/uptake/assist.json). Tests swap in a model, or null for "off".
+let assistModel: AssistModel | null | undefined;
+export const setAssistModel = (m?: AssistModel | null) => void (assistModel = m);
+
+type Decision = { kind: 'summary' | 'blocker_type'; source: string; output: string | null; decision: 'accepted' | 'declined'; blockerId?: string };
+async function decide(tx: Tx, a: Actor, useCaseId: string, d: Decision) {
+  const row = await tx.assistSuggestion.create({ data: { orgId: a.orgId, useCaseId, ...d, decidedById: a.userId } });
+  await audit(a, `assist.${d.decision}`, target(useCaseId, { useCaseId, assistSuggestionId: row.id, kind: d.kind, source: d.source }), tx);
+  return row.id;
+}
+
+/** A person's click on the check-in summary. The summary is recomputed here as of today, never taken from the form. */
+export function decideSummary(a: Actor, useCaseId: string, decision: 'accepted' | 'declined'): Promise<Result<never>> {
+  return onUseCase(a, useCaseId, async (tx, uc, h, day) => {
+    if (!mayWrite(a, uc) && uc.sponsorId !== a.userId) throw new NotAllowed('assist.decide');
+    const s = assistSummary(h.checkIns, day, assistModel);
+    return { ok: true as const, id: await decide(tx, a, useCaseId, { kind: 'summary', source: s.source, output: s.value, decision }) };
   });
 }
 
