@@ -1,5 +1,61 @@
 # NEXT
 
+## ▶ 2026-12-07 (local, attended): Phase 2 decisions answered by Shane in session
+
+**Open item for the next session: Phase 2, by `docs/uptake/PHASE-2-PLAN.md`**, on a new branch from `phase-1` (or from `main` once #1 and #2 are merged). Model: Opus (schema, RLS, audit).
+
+Recorded as D-049 to D-053. **One change from the defaults: D-049, `UseCase` keeps a stored `stage` column**, written only by `changeStage` in the same transaction as its `StageChange`. A test proves it equals the replay after every write, and the engines never read it. The plan's 2.1, its structure test and its risk table were updated to match. D-050: "today" is the day in one IANA zone held as data. D-051: reversed roster dates are refused (two codes, each a `D-` row first). D-052: `AssistSuggestion` waits for Phase 3. D-053: the CI `uptake` job keeps all four checks.
+
+### You:
+
+1. **You:** merge PR #1 (kickoff), then #2 (Phase 1); GitHub retargets #2 to `main` when `kickoff` is deleted.
+2. **You:** the template `CLONES.md` row and the Nightly scan list (the first hand-off's steps 5 and 6) are still open.
+
+## ▶ 2026-12-07 (local, attended, Claude Opus 5.5): Phase 1 built on branch `phase-1`, draft PR base `kickoff` (D-040). Stopped at the Phase 1 gate.
+
+**Open item for the next session:** none until Shane has reviewed Phase 1 and `docs/uptake/PHASE-2-PLAN.md`. After that: Phase 2, by that plan. Do not start it before the review.
+
+### Built
+
+- `rules/uptake/`: `stall-limits.json`, `blocker-types.json`, `assist-keywords.json`, each `"illustrative": true`, plus a README. Two more limits became data: `note_max_chars` 2000 and `summary_note_chars` 140 (D-043).
+- `fixtures/golden/`: 63 case ids (D 6, L 15, S 19, A 14, R 3, X 6), transcribed by hand, committed in `6c602aa` before the first engine file (`a6b20b4`); `SHA256SUMS`; format in `fixtures/README.md` (D-041). **No PRD row was found ambiguous or wrong while transcribing; no expected value differs from the PRD.**
+- `src/lib/uptake/` (11 files): `days`, `int`, `rules`, `history` (`snapshotAt`), `lifecycle`, `checkin`, `blocker`, `stall`, `adoption`, `rollup`, `assist-template`. Imports: relative and `zod` only.
+- `tests/uptake/` (6 files, 1357 tests): golden 64 (63 cases and a count check), lint 8, days 4 (a hand-written next-day walk over every day 1970-01-01 to 2099-12-31), engines 62 (all 36 lifecycle pairs, one test per check-in and blocker code, adoption tie-breaks, summary cut), rules 11 (one broken copy per refusal), properties 1208 (300 seeds each: shuffle, late records, ranges, monotone stall; 7 limits-as-data cases; 1 check that the compare cannot pass vacuously).
+- Scripts: `uptake:eval`, `uptake:lint`, `fixtures:check`, `test:uptake`; the golden runner they share (`scripts/uptake-golden.ts`).
+- CI: a new `uptake` job fetches `v1.7.0` from the public template and runs `foundation:drift`, then `uptake:lint`, `uptake:eval`, `fixtures:check` (D-039, D-047). **The last three go beyond D-039; say if you want them out.**
+- `docs/uptake/PHASE-2-PLAN.md` with 4 Decisions for Shane.
+
+### Decided (D-040 to D-048)
+
+D-040 branch and PR base `kickoff` · D-041 fixture format (partial compare, roster groups) · D-042 engine input choices (stalled-from from the previous change, null snapshot before the first stage, null limit = no bound, bad day throws) · D-043 two more limits as data · D-044 blocker codes `TITLE_REQUIRED`, `RESOLVED_BEFORE_OPENED`, `REOPENS_UNKNOWN`, `REOPENS_NOT_RESOLVED` · D-045 the review log's five open items · D-046 lint details; roll-up throws on an unknown blocker type · D-047 CI job · D-048 `test:uptake` reuses the template's vitest config (its setup file needs no database).
+
+### Gate, as printed (local, macOS, Node 22)
+
+| Exit criterion | Command | Result |
+|---|---|---|
+| 1 | `npm run uptake:eval` | `uptake:eval: 63/63 golden cases pass` (days 6/6, lifecycle 15/15, stall 19/19, adoption 14/14, rollup 3/3, assist 6/6) |
+| 2 | `npm run test:uptake` | `Test Files 6 passed (6)`, `Tests 1357 passed (1357)` |
+| 3 | `npm run uptake:lint` | `uptake:lint: 11 files, 0 problems` |
+| 4 | `npm run fixtures:check` | `fixtures:check: 6 files, 0 problems` (seen failing on a one-byte edit, then restored) |
+| 5 | `git diff --stat kickoff -- prisma src/app src/core src/modules tests/invariants` | empty; `package-lock.json` unchanged; `package.json` gains only the 4 scripts |
+| 6 | `npm run foundation:drift` (tag fetched from the public template) | `foundation:drift: clean against v1.7.0 (modules removed: billing)` |
+| 7 | `npm run typecheck` | exit 0 |
+| 7 | `npx vitest run` (the template's `npm test`, run with CI's public env values inline against a local `uptake_test`; no env file written) | `Test Files 49 passed (49)`, `Tests 1742 passed \| 20 skipped (1762)` (the template's 385 + uptake's 1357) |
+| 7 | `npm run lint` | exit 0: `✖ 1 problem (0 errors, 1 warning)`, the same template-shaped warning as Phase 0 (`src/app/org-hooks.ts` `'orgId' is defined but never used`) |
+| 7 | `npm run build` | first run exit 1: `Invalid environment: DATABASE_URL, AUTH_SECRET, APP_URL` (no `.env.local` on this machine). Re-run with CI's public values inline: exit 0 |
+| 7 | `npm run foundation:check-modules` | `modules removed (billing, notifications, sso, apikeys): validate, generate, typecheck, unit tests, build and drift all pass` |
+
+Not run locally: `npm run test:e2e` (Phase 1 changes no page; another project's e2e sweep was running on this machine).
+
+CI on PR #2, run 47837696931, **all 3 jobs pass**: `uptake` (drift clean against v1.7.0 fetched in CI; lint 0 problems; eval 63/63; fixtures 0 problems), `ci (off)` (vitest 49 files passed; Playwright `13 passed`), `modules-removed` pass.
+
+### You:
+
+1. **You:** review the Phase 1 pull request and `docs/uptake/PHASE-2-PLAN.md`; answer its 4 decisions (defaults: no stored stage; "today" in one IANA zone held as data; refuse reversed roster dates; `AssistSuggestion` in Phase 3).
+2. **You:** say whether the CI `uptake` job keeps `uptake:lint`, `uptake:eval` and `fixtures:check` beside the drift step (D-047).
+3. **You:** pull request #1 (kickoff) is still a draft; Phase 1's pull request is based on it. Merge #1 first, then retarget Phase 1 to `main` (GitHub does it when `kickoff` is deleted after the merge).
+4. **You:** the earlier hand-off's steps 5 and 6 (template `CLONES.md` row, Nightly scan list) are still open. Step 3 is done: this session added `uptake → 9200` to the port table in `~/.claude/CLAUDE.md`.
+
 ## ▶ 2026-12-07, chat with Shane: decisions answered
 
 Shane answered all 17 Decisions for Shane (PRD 12, Phase 1 plan 5) in chat. Recorded as D-037 to D-039. **One change from the defaults:** D-039, so Phase 1 adds a CI step that fetches `v1.7.0` and runs `foundation:drift`. Phase 1 may start.

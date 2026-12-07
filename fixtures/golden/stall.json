@@ -1,0 +1,119 @@
+[
+  {
+    "id": "S-01", "source": "PRD §6.3",
+    "input": { "today": "2026-12-04", "history": { "ownerNamed": true, "sponsorNamed": true, "stageChanges": [{ "to": "pilot", "effectiveOn": "2026-10-01", "sequence": 1 }], "roster": [], "blockers": [],
+      "checkIns": [{ "id": "c1", "periodStart": "2026-11-20", "periodEnd": "2026-11-20", "activeCount": 0, "note": "Illustrative note.", "recordedOn": "2026-11-20", "byOwner": true }] } },
+    "expected": { "flagged": false, "reasons": [], "daysSinceCheckinRef": 14, "daysInStage": 64 }
+  },
+  {
+    "id": "S-02", "source": "PRD §6.3",
+    "input": { "today": "2026-12-05", "history": { "ownerNamed": true, "sponsorNamed": true, "stageChanges": [{ "to": "pilot", "effectiveOn": "2026-10-01", "sequence": 1 }], "roster": [], "blockers": [],
+      "checkIns": [{ "id": "c1", "periodStart": "2026-11-20", "periodEnd": "2026-11-20", "activeCount": 0, "note": "Illustrative note.", "recordedOn": "2026-11-20", "byOwner": true }] } },
+    "expected": { "reasons": ["STALE_CHECKIN"], "daysSinceCheckinRef": 15, "daysInStage": 65 }
+  },
+  {
+    "id": "S-03", "source": "PRD §6.3",
+    "input": { "today": "2026-11-24", "history": { "ownerNamed": true, "sponsorNamed": true, "stageChanges": [{ "to": "pilot", "effectiveOn": "2026-11-10", "sequence": 1 }], "roster": [], "blockers": [], "checkIns": [] } },
+    "expected": { "reasons": [], "daysSinceCheckinRef": 14 }
+  },
+  {
+    "id": "S-04", "source": "PRD §6.3",
+    "input": { "today": "2026-11-25", "history": { "ownerNamed": true, "sponsorNamed": true, "stageChanges": [{ "to": "pilot", "effectiveOn": "2026-11-10", "sequence": 1 }], "roster": [], "blockers": [], "checkIns": [] } },
+    "expected": { "reasons": ["STALE_CHECKIN"], "daysSinceCheckinRef": 15 }
+  },
+  {
+    "id": "S-05", "source": "PRD §6.3",
+    "input": { "today": "2026-12-01", "history": { "ownerNamed": true, "sponsorNamed": true, "stageChanges": [{ "to": "pilot", "effectiveOn": "2026-08-01", "sequence": 1 }], "roster": [], "blockers": [],
+      "checkIns": [{ "id": "c1", "periodStart": "2026-11-28", "periodEnd": "2026-11-28", "activeCount": 0, "note": "Illustrative note.", "recordedOn": "2026-11-28", "byOwner": true }] } },
+    "expected": { "reasons": ["STALE_STAGE"], "daysSinceCheckinRef": 3, "daysInStage": 122 }
+  },
+  {
+    "id": "S-06", "source": "PRD §6.3",
+    "input": { "today": "2026-12-01", "history": { "ownerNamed": true, "sponsorNamed": true, "stageChanges": [{ "to": "pilot", "effectiveOn": "2026-09-02", "sequence": 1 }], "roster": [], "blockers": [],
+      "checkIns": [{ "id": "c1", "periodStart": "2026-11-28", "periodEnd": "2026-11-28", "activeCount": 0, "note": "Illustrative note.", "recordedOn": "2026-11-28", "byOwner": true }] } },
+    "expected": { "reasons": [], "daysInStage": 90 }
+  },
+  {
+    "id": "S-07", "source": "PRD §6.3",
+    "input": { "today": "2026-12-01", "history": { "ownerNamed": true, "sponsorNamed": true, "stageChanges": [{ "to": "pilot", "effectiveOn": "2026-07-01", "sequence": 1 }], "roster": [], "blockers": [],
+      "checkIns": [{ "id": "c1", "periodStart": "2026-10-15", "periodEnd": "2026-10-15", "activeCount": 0, "note": "Illustrative note.", "recordedOn": "2026-10-15", "byOwner": true }] } },
+    "expected": { "reasons": ["STALE_CHECKIN", "STALE_STAGE"], "daysSinceCheckinRef": 47, "daysInStage": 153 }
+  },
+  {
+    "id": "S-08", "source": "PRD §6.3",
+    "input": { "today": "2026-12-05", "history": { "ownerNamed": true, "sponsorNamed": true, "stageChanges": [{ "to": "in_use", "effectiveOn": "2026-03-01", "sequence": 1 }], "roster": [], "blockers": [],
+      "checkIns": [{ "id": "c1", "periodStart": "2026-11-05", "periodEnd": "2026-11-05", "activeCount": 0, "note": "Illustrative note.", "recordedOn": "2026-11-05", "byOwner": true }] } },
+    "expected": { "reasons": [], "daysSinceCheckinRef": 30 }
+  },
+  {
+    "id": "S-09", "source": "PRD §6.3",
+    "input": { "today": "2026-12-06", "history": { "ownerNamed": true, "sponsorNamed": true, "stageChanges": [{ "to": "in_use", "effectiveOn": "2026-03-01", "sequence": 1 }], "roster": [], "blockers": [],
+      "checkIns": [{ "id": "c1", "periodStart": "2026-11-05", "periodEnd": "2026-11-05", "activeCount": 0, "note": "Illustrative note.", "recordedOn": "2026-11-05", "byOwner": true }] } },
+    "expected": { "reasons": ["STALE_CHECKIN"], "daysSinceCheckinRef": 31 }
+  },
+  {
+    "id": "S-10", "source": "PRD §6.3",
+    "input": { "today": "2026-12-03", "history": { "ownerNamed": false, "sponsorNamed": true, "stageChanges": [{ "to": "scaling", "effectiveOn": "2026-11-01", "sequence": 1 }], "roster": [], "blockers": [],
+      "checkIns": [{ "id": "c1", "periodStart": "2026-12-01", "periodEnd": "2026-12-01", "activeCount": 0, "note": "Illustrative note.", "recordedOn": "2026-12-01", "byOwner": true }] } },
+    "expected": { "reasons": ["NO_OWNER"], "daysSinceCheckinRef": 2, "daysInStage": 32 },
+    "note": "The check-in was written by the former owner, so its stored byOwner is true (D-013)."
+  },
+  {
+    "id": "S-11", "source": "PRD §6.3",
+    "input": { "today": "2026-12-01", "history": { "ownerNamed": false, "sponsorNamed": false, "stageChanges": [{ "to": "idea", "effectiveOn": "2026-10-01", "sequence": 1 }], "roster": [], "blockers": [], "checkIns": [] } },
+    "expected": { "reasons": ["STALE_STAGE"], "daysInStage": 61 }
+  },
+  {
+    "id": "S-12", "source": "PRD §6.3",
+    "input": { "today": "2026-11-30", "history": { "ownerNamed": false, "sponsorNamed": false, "stageChanges": [{ "to": "idea", "effectiveOn": "2026-10-01", "sequence": 1 }], "roster": [], "blockers": [], "checkIns": [] } },
+    "expected": { "reasons": [], "daysInStage": 60 }
+  },
+  {
+    "id": "S-13", "source": "PRD §6.3",
+    "input": { "today": "2026-12-07", "history": { "ownerNamed": false, "sponsorNamed": false, "stageChanges": [{ "to": "retired", "effectiveOn": "2026-01-15", "sequence": 1 }], "roster": [], "blockers": [], "checkIns": [] } },
+    "expected": { "reasons": [] }
+  },
+  {
+    "id": "S-14", "source": "PRD §6.3",
+    "input": { "today": "2026-12-01", "history": { "ownerNamed": true, "sponsorNamed": true, "stageChanges": [{ "to": "pilot", "effectiveOn": "2026-11-01", "sequence": 1 }], "roster": [], "blockers": [],
+      "checkIns": [
+        { "id": "c1", "periodStart": "2026-11-10", "periodEnd": "2026-11-10", "activeCount": 0, "note": "Illustrative note.", "recordedOn": "2026-11-10", "byOwner": true },
+        { "id": "c2", "periodStart": "2026-11-30", "periodEnd": "2026-11-30", "activeCount": 0, "note": "Illustrative note by the program lead.", "recordedOn": "2026-11-30", "byOwner": false }
+      ] } },
+    "expected": { "reasons": ["STALE_CHECKIN"], "daysSinceCheckinRef": 21 }
+  },
+  {
+    "id": "S-15", "source": "PRD §6.3",
+    "input": { "today": "2026-12-05", "history": { "ownerNamed": true, "sponsorNamed": true, "stageChanges": [{ "to": "pilot", "effectiveOn": "2026-10-01", "sequence": 1 }, { "to": "scaling", "effectiveOn": "2026-11-25", "sequence": 2 }], "roster": [], "blockers": [],
+      "checkIns": [{ "id": "c1", "periodStart": "2026-11-01", "periodEnd": "2026-11-01", "activeCount": 0, "note": "Illustrative note.", "recordedOn": "2026-11-01", "byOwner": true }] } },
+    "expected": { "reasons": [], "daysSinceCheckinRef": 10, "daysInStage": 10 },
+    "note": "Illustrative: pilot since 2026-10-01."
+  },
+  {
+    "id": "S-16", "source": "PRD §6.3",
+    "input": { "today": "2026-12-01", "history": { "ownerNamed": true, "sponsorNamed": true, "stageChanges": [{ "to": "pilot", "effectiveOn": "2026-09-01", "sequence": 1 }, { "to": "stalled", "effectiveOn": "2026-10-20", "sequence": 2 }], "roster": [],
+      "blockers": [{ "id": "b1", "type": "people", "title": "Illustrative blocker", "openedOn": "2026-10-20" }],
+      "checkIns": [{ "id": "c1", "periodStart": "2026-10-20", "periodEnd": "2026-10-20", "activeCount": 0, "note": "Illustrative note.", "recordedOn": "2026-10-20", "byOwner": true }] } },
+    "expected": { "reasons": ["STALE_CHECKIN"], "daysSinceCheckinRef": 42, "daysInStage": 42 },
+    "note": "Illustrative: pilot since 2026-09-01 and the open blocker."
+  },
+  {
+    "id": "S-17", "source": "PRD §6.3",
+    "input": { "today": "2027-01-11", "history": { "ownerNamed": true, "sponsorNamed": true, "stageChanges": [{ "to": "pilot", "effectiveOn": "2026-12-20", "sequence": 1 }], "roster": [], "blockers": [],
+      "checkIns": [{ "id": "c1", "periodStart": "2026-12-28", "periodEnd": "2026-12-28", "activeCount": 0, "note": "Illustrative note.", "recordedOn": "2026-12-28", "byOwner": true }] } },
+    "expected": { "reasons": [], "daysSinceCheckinRef": 14 }
+  },
+  {
+    "id": "S-18", "source": "PRD §6.3",
+    "input": { "today": "2027-01-12", "history": { "ownerNamed": true, "sponsorNamed": true, "stageChanges": [{ "to": "pilot", "effectiveOn": "2026-12-20", "sequence": 1 }], "roster": [], "blockers": [],
+      "checkIns": [{ "id": "c1", "periodStart": "2026-12-28", "periodEnd": "2026-12-28", "activeCount": 0, "note": "Illustrative note.", "recordedOn": "2026-12-28", "byOwner": true }] } },
+    "expected": { "reasons": ["STALE_CHECKIN"], "daysSinceCheckinRef": 15, "daysInStage": 23 }
+  },
+  {
+    "id": "S-19", "source": "PRD §6.3",
+    "input": { "today": "2026-11-25", "history": { "ownerNamed": true, "sponsorNamed": true, "stageChanges": [{ "to": "pilot", "effectiveOn": "2026-11-10", "sequence": 1 }], "roster": [], "blockers": [],
+      "checkIns": [{ "id": "c1", "periodStart": "2026-12-05", "periodEnd": "2026-12-05", "activeCount": 0, "note": "Illustrative note.", "recordedOn": "2026-12-06", "byOwner": true }] } },
+    "expected": { "reasons": ["STALE_CHECKIN"], "daysSinceCheckinRef": 15 },
+    "note": "daysSinceCheckinRef 15 is S-04's, which the row says this case equals."
+  }
+]

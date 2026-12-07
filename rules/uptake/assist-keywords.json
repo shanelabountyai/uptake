@@ -1,0 +1,12 @@
+{
+  "illustrative": true,
+  "version": 1,
+  "summary_note_chars": 140,
+  "keywords": {
+    "people": ["time", "training", "manager", "trust", "habit", "skills", "adoption"],
+    "process": ["workflow", "handoff", "step", "steps", "approval", "routing"],
+    "data": ["data", "records", "quality", "fields", "access"],
+    "technology": ["integration", "latency", "outage", "bug", "api", "cost"],
+    "policy": ["legal", "compliance", "policy", "security", "procurement"]
+  }
+}

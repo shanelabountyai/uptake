@@ -1,0 +1,124 @@
+[
+  {
+    "id": "A-01", "source": "PRD §8.1",
+    "input": { "asOf": "2026-12-07", "history": { "ownerNamed": true, "sponsorNamed": true, "stageChanges": [{ "to": "pilot", "effectiveOn": "2026-11-01", "sequence": 1 }], "blockers": [],
+      "roster": [{ "count": 9, "addedOn": "2026-11-01", "trainedOn": "2026-11-20" }, { "count": 3, "addedOn": "2026-11-01" }],
+      "checkIns": [{ "id": "c1", "periodStart": "2026-11-30", "periodEnd": "2026-11-30", "activeCount": 8, "note": "Illustrative note.", "recordedOn": "2026-12-01", "byOwner": true }] } },
+    "expected": { "status": "OK", "intended": 12, "active": 8, "adoption_bps": 6666, "adoption_display": "66.6%", "training_bps": 7500 },
+    "note": "Illustrative: all nine trained on 2026-11-20 (the row says 'by')."
+  },
+  {
+    "id": "A-02", "source": "PRD §8.1",
+    "input": { "asOf": "2026-12-07", "history": { "ownerNamed": true, "sponsorNamed": true, "stageChanges": [{ "to": "pilot", "effectiveOn": "2026-10-01", "sequence": 1 }], "blockers": [],
+      "roster": [{ "count": 5, "addedOn": "2026-10-01", "trainedOn": "2026-10-15" }, { "count": 2, "addedOn": "2026-10-01" }],
+      "checkIns": [{ "id": "c1", "periodStart": "2026-11-30", "periodEnd": "2026-11-30", "activeCount": 7, "note": "Illustrative note.", "recordedOn": "2026-12-02", "byOwner": true }] } },
+    "expected": { "status": "OK", "adoption_bps": 10000, "adoption_display": "100.0%", "training_bps": 7142 },
+    "note": "Illustrative: the five trained on 2026-10-15."
+  },
+  {
+    "id": "A-03", "source": "PRD §8.1",
+    "input": { "asOf": "2026-12-07", "history": { "ownerNamed": true, "sponsorNamed": true, "stageChanges": [{ "to": "pilot", "effectiveOn": "2026-10-01", "sequence": 1 }], "blockers": [], "roster": [], "checkIns": [] } },
+    "expected": { "status": "NO_ROSTER", "adoption_bps": null, "training_bps": null }
+  },
+  {
+    "id": "A-04", "source": "PRD §8.1",
+    "input": { "asOf": "2026-12-07", "history": { "ownerNamed": true, "sponsorNamed": true, "stageChanges": [{ "to": "pilot", "effectiveOn": "2026-09-01", "sequence": 1 }], "blockers": [],
+      "roster": [{ "count": 3, "addedOn": "2026-09-01", "trainedOn": "2026-09-15" }, { "count": 5, "addedOn": "2026-09-01" }],
+      "checkIns": [{ "id": "c1", "periodStart": "2026-10-31", "periodEnd": "2026-10-31", "activeCount": 5, "note": "Illustrative note.", "recordedOn": "2026-11-02", "byOwner": true }] } },
+    "expected": { "status": "REPORT_STALE", "active": null, "adoption_bps": null, "training_bps": 3750 },
+    "note": "Illustrative: the three trained on 2026-09-15."
+  },
+  {
+    "id": "A-05", "source": "PRD §8.1",
+    "input": { "asOf": "2026-12-07", "history": { "ownerNamed": true, "sponsorNamed": true, "stageChanges": [{ "to": "pilot", "effectiveOn": "2026-09-01", "sequence": 1 }], "blockers": [],
+      "roster": [{ "count": 3, "addedOn": "2026-09-01", "trainedOn": "2026-09-15" }, { "count": 5, "addedOn": "2026-09-01" }],
+      "checkIns": [{ "id": "c1", "periodStart": "2026-11-07", "periodEnd": "2026-11-07", "activeCount": 3, "note": "Illustrative note.", "recordedOn": "2026-11-08", "byOwner": true }] } },
+    "expected": { "status": "OK", "adoption_bps": 3750, "adoption_display": "37.5%" },
+    "note": "Roster as A-04; only this check-in."
+  },
+  {
+    "id": "A-06", "source": "PRD §8.1",
+    "input": { "asOf": "2026-12-07", "history": { "ownerNamed": true, "sponsorNamed": true, "stageChanges": [{ "to": "pilot", "effectiveOn": "2026-09-01", "sequence": 1 }], "blockers": [],
+      "roster": [
+        { "count": 1, "addedOn": "2026-09-01", "trainedOn": "2026-10-15", "removedOn": "2026-11-15" },
+        { "count": 3, "addedOn": "2026-09-01", "trainedOn": "2026-10-15" },
+        { "count": 1, "addedOn": "2026-09-01", "removedOn": "2026-11-15" },
+        { "count": 5, "addedOn": "2026-09-01" },
+        { "count": 1, "addedOn": "2026-12-01" }
+      ],
+      "checkIns": [{ "id": "c1", "periodStart": "2026-11-30", "periodEnd": "2026-11-30", "activeCount": 6, "note": "Illustrative note.", "recordedOn": "2026-12-01", "byOwner": true }] } },
+    "expected": { "status": "OK", "intended": 9, "trained": 3, "adoption_bps": 6666, "training_bps": 3333 }
+  },
+  {
+    "id": "A-07", "source": "PRD §8.1",
+    "input": { "asOf": "2026-11-14", "history": { "ownerNamed": true, "sponsorNamed": true, "stageChanges": [{ "to": "pilot", "effectiveOn": "2026-09-01", "sequence": 1 }], "blockers": [],
+      "roster": [
+        { "count": 1, "addedOn": "2026-09-01", "trainedOn": "2026-10-15", "removedOn": "2026-11-15" },
+        { "count": 3, "addedOn": "2026-09-01", "trainedOn": "2026-10-15" },
+        { "count": 1, "addedOn": "2026-09-01", "removedOn": "2026-11-15" },
+        { "count": 5, "addedOn": "2026-09-01" },
+        { "count": 1, "addedOn": "2026-12-01" }
+      ],
+      "checkIns": [
+        { "id": "c0", "periodStart": "2026-10-31", "periodEnd": "2026-10-31", "activeCount": 5, "note": "Illustrative note.", "recordedOn": "2026-11-01", "byOwner": true },
+        { "id": "c1", "periodStart": "2026-11-30", "periodEnd": "2026-11-30", "activeCount": 6, "note": "Illustrative note.", "recordedOn": "2026-12-01", "byOwner": true }
+      ] } },
+    "expected": { "status": "OK", "intended": 10, "adoption_bps": 5000, "adoption_display": "50.0%", "training_bps": 4000 },
+    "note": "Roster as A-06. A-06's check-in (c1) is in the history but recorded after asOf, so it must be ignored."
+  },
+  {
+    "id": "A-08", "source": "PRD §8.1",
+    "input": { "asOf": "2026-11-20", "history": { "ownerNamed": true, "sponsorNamed": true, "stageChanges": [{ "to": "pilot", "effectiveOn": "2026-09-01", "sequence": 1 }], "blockers": [],
+      "roster": [{ "count": 8, "addedOn": "2026-09-01" }, { "count": 2, "addedOn": "2026-09-01", "removedOn": "2026-11-15" }],
+      "checkIns": [{ "id": "c1", "periodStart": "2026-11-10", "periodEnd": "2026-11-10", "activeCount": 10, "note": "Illustrative note.", "recordedOn": "2026-11-11", "byOwner": true }] } },
+    "expected": { "status": "OK", "intended": 8, "active": 8, "capped": true, "adoption_bps": 10000, "training_bps": 0 }
+  },
+  {
+    "id": "A-09", "source": "PRD §8.1",
+    "input": { "asOf": "2026-12-07", "history": { "ownerNamed": true, "sponsorNamed": true, "stageChanges": [{ "to": "pilot", "effectiveOn": "2026-11-01", "sequence": 1 }], "blockers": [],
+      "roster": [{ "count": 12, "addedOn": "2026-11-01" }],
+      "checkIns": [
+        { "id": "c1", "periodStart": "2026-11-30", "periodEnd": "2026-11-30", "activeCount": 11, "note": "Illustrative note.", "recordedOn": "2026-12-01", "byOwner": true },
+        { "id": "c2", "periodStart": "2026-11-30", "periodEnd": "2026-11-30", "activeCount": 6, "note": "Illustrative correction.", "recordedOn": "2026-12-03", "byOwner": true, "supersedes": "c1" }
+      ] } },
+    "expected": { "status": "OK", "adoption_bps": 5000 }
+  },
+  {
+    "id": "A-10", "source": "PRD §8.1",
+    "input": { "asOf": "2026-12-02", "history": { "ownerNamed": true, "sponsorNamed": true, "stageChanges": [{ "to": "pilot", "effectiveOn": "2026-11-01", "sequence": 1 }], "blockers": [],
+      "roster": [{ "count": 12, "addedOn": "2026-11-01" }],
+      "checkIns": [
+        { "id": "c1", "periodStart": "2026-11-30", "periodEnd": "2026-11-30", "activeCount": 11, "note": "Illustrative note.", "recordedOn": "2026-12-01", "byOwner": true },
+        { "id": "c2", "periodStart": "2026-11-30", "periodEnd": "2026-11-30", "activeCount": 6, "note": "Illustrative correction.", "recordedOn": "2026-12-03", "byOwner": true, "supersedes": "c1" }
+      ] } },
+    "expected": { "status": "OK", "adoption_bps": 9166, "adoption_display": "91.6%" }
+  },
+  {
+    "id": "A-11", "source": "PRD §8.1",
+    "input": { "asOf": "2026-12-07", "history": { "ownerNamed": true, "sponsorNamed": true, "stageChanges": [{ "to": "pilot", "effectiveOn": "2026-10-01", "sequence": 1 }], "blockers": [],
+      "roster": [{ "count": 10, "addedOn": "2026-10-01" }],
+      "checkIns": [
+        { "id": "c1", "periodStart": "2026-11-15", "periodEnd": "2026-11-15", "activeCount": 4, "note": "Illustrative note.", "recordedOn": "2026-11-16", "byOwner": true },
+        { "id": "c2", "periodStart": "2026-11-30", "periodEnd": "2026-11-30", "activeCount": 5, "note": "Illustrative note by the program lead.", "recordedOn": "2026-12-01", "byOwner": false }
+      ] } },
+    "expected": { "status": "OK", "adoption_bps": 5000, "reportedByOwner": false }
+  },
+  {
+    "id": "A-12", "source": "PRD §8.1",
+    "input": { "asOf": "2026-12-04", "history": { "ownerNamed": true, "sponsorNamed": true, "stageChanges": [{ "to": "pilot", "effectiveOn": "2026-10-01", "sequence": 1 }], "blockers": [],
+      "roster": [{ "count": 10, "addedOn": "2026-10-01" }],
+      "checkIns": [{ "id": "c1", "periodStart": "2026-12-05", "periodEnd": "2026-12-05", "activeCount": 4, "note": "Illustrative note.", "recordedOn": "2026-12-06", "byOwner": true }] } },
+    "expected": { "status": "NO_REPORT", "adoption_bps": null }
+  },
+  {
+    "id": "A-13", "source": "PRD §8.1",
+    "input": { "asOf": "2026-12-07", "pooledOf": ["A-01", "A-02", "A-04", "A-03"] },
+    "expected": { "pooled_bps": 7894, "pooled_display": "78.9%", "reported": 2, "unreported": 1, "no_roster": 1 },
+    "note": "The four use cases are the histories of the cases named, each a non-retired pilot, evaluated as of 2026-12-07."
+  },
+  {
+    "id": "A-14", "source": "PRD §8.1",
+    "input": { "display": [6666, 9999, 10000, null] },
+    "expected": ["66.6%", "99.9%", "100.0%", "—"]
+  }
+]
