@@ -42,7 +42,7 @@ D-067, D-068 and D-069 are the three future-date roster codes. **D-069 (removal 
 | 4 | `npm run foundation:drift` | `foundation:drift: clean against v1.7.0 (modules removed: billing)` |
 | 4 | `npm run foundation:check-modules` | `modules removed (billing, notifications, sso, apikeys): validate, generate, typecheck, unit tests, build and drift all pass` |
 
-**Not done: the AC-17 hand check** (keyboard alone through each page, plus a screen reader). Only the automated pass ran: every visible control has a label, every enabled control is tabbable, and the stage refusal was submitted by keyboard. Phase 4.3 carries the hand check. CI: see the PR.
+**Not done: the AC-17 hand check** (keyboard alone through each page, plus a screen reader). Only the automated pass ran: every visible control has a label, every enabled control is tabbable, and the stage refusal was submitted by keyboard. Phase 4.3 carries the hand check. CI on PR #4: **all 3 jobs pass** (`uptake`, `ci (off)`, `modules-removed`).
 
 ### You:
 
