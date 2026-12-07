@@ -1,34 +1,12 @@
-import { execSync } from 'node:child_process';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import { a11y, signIn } from './helpers';
 
 // Phase 3 through the production build: a lead creates a use case, keeps its roster, checks in, and reads the
 // portfolio. AC-12 and AC-14 on screen; AC-17's automated pass (labels, keyboard, nothing by colour alone).
-test.beforeAll(() => { execSync('npm run seed:demo:test'); });
-
-async function signIn(page: Page) {
-  await page.goto('/demo');
-  await page.getByRole('button', { name: 'owner@acme.demo.test' }).click();
-  await page.getByRole('link', { name: 'Acme Studio' }).click();
-}
-
-/** AC-17: every visible control has an accessible name, and every enabled one is reachable by Tab. */
-async function a11y(page: Page) {
-  const unlabelled = await page.locator('input:not([type=hidden]), select, textarea, button').evaluateAll((els) =>
-    els.filter((e) => {
-      const c = e as HTMLInputElement;
-      const named = (c.labels?.length ?? 0) > 0 || !!c.getAttribute('aria-label') || (e.tagName === 'BUTTON' && !!e.textContent?.trim());
-      return !named;
-    }).map((e) => e.outerHTML.slice(0, 80)),
-  );
-  expect(unlabelled).toEqual([]);
-  const notTabbable = await page.locator('a[href], input:not([type=hidden]), select, textarea, button').evaluateAll((els) =>
-    els.filter((e) => !(e as HTMLInputElement).disabled && (e as HTMLElement).tabIndex < 0).length,
-  );
-  expect(notTabbable).toBe(0);
-}
+// The demo seed runs once in seed.setup.ts.
 
 test('a lead runs a use case from creation to check-in, and the portfolio says what is missing', async ({ page }) => {
-  await signIn(page);
+  await signIn(page, 'owner@acme.demo.test', 'Acme Studio');
   await page.getByRole('navigation').getByRole('link', { name: 'Use cases' }).click();
   await a11y(page);
   const name = `E2E assistant ${Date.now()}`;
