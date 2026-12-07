@@ -1,0 +1,14 @@
+[
+  { "id": "D-01", "source": "PRD §3", "input": { "fn": "dayNumber", "args": ["1970-01-01"] }, "expected": 0 },
+  { "id": "D-02", "source": "PRD §3", "input": { "fn": "dayNumber", "args": ["2026-12-07"] }, "expected": 20794 },
+  { "id": "D-03", "source": "PRD §3", "input": { "fn": "daysBetween", "args": ["2026-12-31", "2027-01-01"] }, "expected": 1 },
+  { "id": "D-04", "source": "PRD §3", "input": { "fn": "daysBetween", "args": ["2027-02-28", "2027-03-01"] }, "expected": 1 },
+  { "id": "D-05", "source": "PRD §3", "input": { "fn": "daysBetween", "args": ["2028-02-28", "2028-03-01"] }, "expected": 2 },
+  {
+    "id": "D-06",
+    "source": "PRD §3",
+    "input": { "fn": "dayNumber", "each": ["2026-02-30", "2026-2-3", "2026-13-01", ""] },
+    "expected": ["BAD_DATE", "BAD_DATE", "BAD_DATE", "BAD_DATE"],
+    "note": "One case id, four rejected inputs, as the PRD row lists them."
+  }
+]

@@ -1,0 +1,242 @@
+[
+  {
+    "id": "L-01",
+    "source": "PRD §4.3",
+    "input": {
+      "today": "2026-12-07",
+      "history": {
+        "ownerNamed": true, "sponsorNamed": true,
+        "stageChanges": [{ "to": "idea", "effectiveOn": "2026-10-05", "sequence": 1 }],
+        "roster": [{ "count": 3, "addedOn": "2026-10-20" }],
+        "checkIns": [], "blockers": []
+      },
+      "request": { "to": "pilot", "effectiveOn": "2026-12-07", "note": "" }
+    },
+    "expected": { "allowed": true, "stage": "pilot", "stageSince": "2026-12-07", "stalledFrom": null },
+    "note": "stalledFrom null is the PRD §4.2 rule for a move that is not into stalled."
+  },
+  {
+    "id": "L-02",
+    "source": "PRD §4.3",
+    "input": {
+      "today": "2026-12-07",
+      "history": {
+        "ownerNamed": false, "sponsorNamed": false,
+        "stageChanges": [{ "to": "idea", "effectiveOn": "2026-10-05", "sequence": 1 }],
+        "roster": [], "checkIns": [], "blockers": []
+      },
+      "request": { "to": "pilot", "effectiveOn": "2026-12-07", "note": "" }
+    },
+    "expected": { "allowed": false, "codes": ["OWNER_REQUIRED", "SPONSOR_REQUIRED", "ROSTER_REQUIRED"] }
+  },
+  {
+    "id": "L-03",
+    "source": "PRD §4.3",
+    "input": {
+      "today": "2026-12-07",
+      "history": {
+        "ownerNamed": false, "sponsorNamed": false,
+        "stageChanges": [{ "to": "idea", "effectiveOn": "2026-10-05", "sequence": 1 }],
+        "roster": [], "checkIns": [], "blockers": []
+      },
+      "request": { "to": "scaling", "effectiveOn": "2026-12-07", "note": "" }
+    },
+    "expected": { "allowed": false, "codes": ["TRANSITION_NOT_ALLOWED"] },
+    "note": "Illustrative: idea since 2026-10-05, no owner, no sponsor, no roster, so a code past 1-3 would show if evaluation did not stop."
+  },
+  {
+    "id": "L-04",
+    "source": "PRD §4.3",
+    "input": {
+      "today": "2026-12-07",
+      "history": {
+        "ownerNamed": true, "sponsorNamed": true,
+        "stageChanges": [{ "to": "idea", "effectiveOn": "2026-10-05", "sequence": 1 }, { "to": "pilot", "effectiveOn": "2026-11-02", "sequence": 2 }],
+        "roster": [{ "count": 3, "addedOn": "2026-10-20" }],
+        "checkIns": [{ "id": "c1", "periodStart": "2026-11-24", "periodEnd": "2026-11-30", "activeCount": 2, "note": "Illustrative note.", "recordedOn": "2026-12-01", "byOwner": true }],
+        "blockers": []
+      },
+      "request": { "to": "scaling", "effectiveOn": "2026-12-07", "note": "" }
+    },
+    "expected": { "allowed": true, "stage": "scaling", "stageSince": "2026-12-07", "stalledFrom": null },
+    "note": "U. Illustrative: idea since 2026-10-05; the check-in's period and count."
+  },
+  {
+    "id": "L-05",
+    "source": "PRD §4.3",
+    "input": {
+      "today": "2026-12-07",
+      "history": {
+        "ownerNamed": true, "sponsorNamed": true,
+        "stageChanges": [{ "to": "idea", "effectiveOn": "2026-10-05", "sequence": 1 }, { "to": "pilot", "effectiveOn": "2026-11-02", "sequence": 2 }],
+        "roster": [{ "count": 3, "addedOn": "2026-10-20" }],
+        "checkIns": [{ "id": "c1", "periodStart": "2026-11-13", "periodEnd": "2026-11-19", "activeCount": 2, "note": "Illustrative note.", "recordedOn": "2026-11-20", "byOwner": true }],
+        "blockers": []
+      },
+      "request": { "to": "scaling", "effectiveOn": "2026-12-07", "note": "" }
+    },
+    "expected": { "allowed": false, "codes": ["CHECKIN_REQUIRED"] }
+  },
+  {
+    "id": "L-06",
+    "source": "PRD §4.3",
+    "input": {
+      "today": "2026-12-07",
+      "history": {
+        "ownerNamed": true, "sponsorNamed": true,
+        "stageChanges": [{ "to": "idea", "effectiveOn": "2026-10-05", "sequence": 1 }, { "to": "pilot", "effectiveOn": "2026-11-02", "sequence": 2 }],
+        "roster": [{ "count": 3, "addedOn": "2026-10-20" }],
+        "checkIns": [{ "id": "c1", "periodStart": "2026-11-24", "periodEnd": "2026-11-30", "activeCount": 2, "note": "Illustrative note.", "recordedOn": "2026-12-01", "byOwner": true }],
+        "blockers": []
+      },
+      "request": { "to": "stalled", "effectiveOn": "2026-12-07", "note": "" }
+    },
+    "expected": { "allowed": false, "codes": ["BLOCKER_REQUIRED"] }
+  },
+  {
+    "id": "L-07",
+    "source": "PRD §4.3",
+    "input": {
+      "today": "2026-12-07",
+      "history": {
+        "ownerNamed": true, "sponsorNamed": true,
+        "stageChanges": [{ "to": "idea", "effectiveOn": "2026-10-05", "sequence": 1 }, { "to": "pilot", "effectiveOn": "2026-11-02", "sequence": 2 }],
+        "roster": [{ "count": 3, "addedOn": "2026-10-20" }],
+        "checkIns": [{ "id": "c1", "periodStart": "2026-11-24", "periodEnd": "2026-11-30", "activeCount": 2, "note": "Illustrative note.", "recordedOn": "2026-12-01", "byOwner": true }],
+        "blockers": [{ "id": "b1", "type": "people", "title": "Illustrative blocker", "openedOn": "2026-12-01" }]
+      },
+      "request": { "to": "stalled", "effectiveOn": "2026-12-07", "note": "" }
+    },
+    "expected": { "allowed": true, "stage": "stalled", "stalledFrom": "pilot", "stageSince": "2026-12-07" }
+  },
+  {
+    "id": "L-08",
+    "source": "PRD §4.3",
+    "input": {
+      "today": "2026-12-07",
+      "history": {
+        "ownerNamed": true, "sponsorNamed": true,
+        "stageChanges": [{ "to": "idea", "effectiveOn": "2026-10-05", "sequence": 1 }, { "to": "pilot", "effectiveOn": "2026-11-02", "sequence": 2 }, { "to": "stalled", "effectiveOn": "2026-11-16", "sequence": 3 }],
+        "roster": [{ "count": 3, "addedOn": "2026-10-20" }],
+        "checkIns": [],
+        "blockers": [{ "id": "b1", "type": "people", "title": "Illustrative blocker", "openedOn": "2026-11-16" }]
+      },
+      "request": { "to": "scaling", "effectiveOn": "2026-12-07", "note": "" }
+    },
+    "expected": { "allowed": false, "codes": ["RESUME_TARGET_MISMATCH"] },
+    "note": "Illustrative: the earlier stages, the roster and the open blocker the stall was declared with. stalledFrom=pilot comes from the stage before stalled (D-042)."
+  },
+  {
+    "id": "L-09",
+    "source": "PRD §4.3",
+    "input": {
+      "today": "2026-12-07",
+      "history": {
+        "ownerNamed": true, "sponsorNamed": true,
+        "stageChanges": [{ "to": "idea", "effectiveOn": "2026-10-05", "sequence": 1 }, { "to": "pilot", "effectiveOn": "2026-11-02", "sequence": 2 }, { "to": "stalled", "effectiveOn": "2026-11-16", "sequence": 3 }],
+        "roster": [{ "count": 3, "addedOn": "2026-10-20" }],
+        "checkIns": [],
+        "blockers": [{ "id": "b1", "type": "people", "title": "Illustrative blocker", "openedOn": "2026-11-16" }]
+      },
+      "request": { "to": "pilot", "effectiveOn": "2026-12-07", "note": "" }
+    },
+    "expected": { "allowed": true, "stage": "pilot", "stageSince": "2026-12-07", "stalledFrom": null },
+    "note": "As L-08. The blocker is still open: open blockers do not prevent a resume."
+  },
+  {
+    "id": "L-10",
+    "source": "PRD §4.3",
+    "input": {
+      "today": "2026-12-07",
+      "history": {
+        "ownerNamed": true, "sponsorNamed": true,
+        "stageChanges": [{ "to": "idea", "effectiveOn": "2026-10-05", "sequence": 1 }, { "to": "pilot", "effectiveOn": "2026-11-02", "sequence": 2 }],
+        "roster": [{ "count": 3, "addedOn": "2026-10-20" }],
+        "checkIns": [{ "id": "c1", "periodStart": "2026-11-24", "periodEnd": "2026-11-30", "activeCount": 2, "note": "Illustrative note.", "recordedOn": "2026-12-01", "byOwner": true }],
+        "blockers": []
+      },
+      "request": { "to": "retired", "effectiveOn": "2026-12-07", "note": "" }
+    },
+    "expected": { "allowed": false, "codes": ["REASON_REQUIRED"] }
+  },
+  {
+    "id": "L-11",
+    "source": "PRD §4.3",
+    "input": {
+      "today": "2026-12-07",
+      "history": {
+        "ownerNamed": true, "sponsorNamed": true,
+        "stageChanges": [{ "to": "idea", "effectiveOn": "2026-10-05", "sequence": 1 }, { "to": "retired", "effectiveOn": "2026-11-01", "sequence": 2 }],
+        "roster": [{ "count": 3, "addedOn": "2026-10-20" }],
+        "checkIns": [], "blockers": []
+      },
+      "request": { "to": "pilot", "effectiveOn": "2026-12-07", "note": "" }
+    },
+    "expected": { "allowed": false, "codes": ["TRANSITION_NOT_ALLOWED"] },
+    "note": "Illustrative: retired on 2026-11-01."
+  },
+  {
+    "id": "L-12",
+    "source": "PRD §4.3",
+    "input": {
+      "today": "2026-12-07",
+      "history": {
+        "ownerNamed": true, "sponsorNamed": true,
+        "stageChanges": [{ "to": "idea", "effectiveOn": "2026-10-05", "sequence": 1 }, { "to": "pilot", "effectiveOn": "2026-11-02", "sequence": 2 }],
+        "roster": [{ "count": 3, "addedOn": "2026-10-20" }],
+        "checkIns": [{ "id": "c1", "periodStart": "2026-11-24", "periodEnd": "2026-11-30", "activeCount": 2, "note": "Illustrative note.", "recordedOn": "2026-12-01", "byOwner": true }],
+        "blockers": []
+      },
+      "request": { "to": "pilot", "effectiveOn": "2026-12-07", "note": "" }
+    },
+    "expected": { "allowed": false, "codes": ["SAME_STAGE"] }
+  },
+  {
+    "id": "L-13",
+    "source": "PRD §4.3",
+    "input": {
+      "today": "2026-12-07",
+      "history": {
+        "ownerNamed": true, "sponsorNamed": true,
+        "stageChanges": [{ "to": "idea", "effectiveOn": "2026-10-05", "sequence": 1 }, { "to": "pilot", "effectiveOn": "2026-11-02", "sequence": 2 }],
+        "roster": [{ "count": 3, "addedOn": "2026-10-20" }],
+        "checkIns": [{ "id": "c1", "periodStart": "2026-11-24", "periodEnd": "2026-11-30", "activeCount": 2, "note": "Illustrative note.", "recordedOn": "2026-12-01", "byOwner": true }],
+        "blockers": []
+      },
+      "request": { "to": "scaling", "effectiveOn": "2026-11-01", "note": "" }
+    },
+    "expected": { "allowed": false, "codes": ["DATE_BEFORE_LAST_CHANGE", "CHECKIN_REQUIRED"] }
+  },
+  {
+    "id": "L-14",
+    "source": "PRD §4.3",
+    "input": {
+      "today": "2026-12-07",
+      "history": {
+        "ownerNamed": true, "sponsorNamed": true,
+        "stageChanges": [{ "to": "idea", "effectiveOn": "2026-10-05", "sequence": 1 }, { "to": "pilot", "effectiveOn": "2026-11-02", "sequence": 2 }],
+        "roster": [{ "count": 3, "addedOn": "2026-10-20" }],
+        "checkIns": [{ "id": "c1", "periodStart": "2026-11-24", "periodEnd": "2026-11-30", "activeCount": 2, "note": "Illustrative note.", "recordedOn": "2026-12-01", "byOwner": true }],
+        "blockers": []
+      },
+      "request": { "to": "retired", "effectiveOn": "2026-12-08", "note": "" }
+    },
+    "expected": { "allowed": false, "codes": ["DATE_IN_FUTURE", "REASON_REQUIRED"] }
+  },
+  {
+    "id": "L-15",
+    "source": "PRD §4.3",
+    "input": {
+      "today": "2026-12-07",
+      "history": {
+        "ownerNamed": true, "sponsorNamed": false,
+        "stageChanges": [{ "to": "idea", "effectiveOn": "2026-10-05", "sequence": 1 }, { "to": "pilot", "effectiveOn": "2026-10-20", "sequence": 2 }, { "to": "scaling", "effectiveOn": "2026-11-10", "sequence": 3 }],
+        "roster": [{ "count": 3, "addedOn": "2026-10-20" }],
+        "checkIns": [], "blockers": []
+      },
+      "request": { "to": "pilot", "effectiveOn": "2026-12-07", "note": "Scope cut back to one team" }
+    },
+    "expected": { "allowed": false, "codes": ["SPONSOR_REQUIRED"] },
+    "note": "Illustrative: the stages before scaling and the roster."
+  }
+]

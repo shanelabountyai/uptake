@@ -1,0 +1,64 @@
+[
+  {
+    "id": "R-01", "source": "PRD §9.1",
+    "input": {
+      "evaluated": [
+        { "id": "U1", "stage": "pilot", "reasons": ["STALE_CHECKIN"], "openBlockerTypes": ["people", "people", "process"] },
+        { "id": "U2", "stage": "stalled", "reasons": [], "openBlockerTypes": ["policy"] },
+        { "id": "U3", "stage": "scaling", "reasons": [], "openBlockerTypes": ["data"] },
+        { "id": "U4", "stage": "in_use", "reasons": [], "openBlockerTypes": [] },
+        { "id": "U5", "stage": "pilot", "reasons": ["STALE_STAGE"], "openBlockerTypes": [] },
+        { "id": "U6", "stage": "retired", "reasons": [], "openBlockerTypes": ["technology"] },
+        { "id": "U7", "stage": "idea", "reasons": [], "openBlockerTypes": ["people"] }
+      ]
+    },
+    "expected": {
+      "rollup": {
+        "by_stage": { "idea": 1, "pilot": 2, "scaling": 1, "in_use": 1, "stalled": 1, "retired": 1 },
+        "stuck": 3,
+        "stuck_ids": ["U1", "U2", "U5"],
+        "stuck_by_stage": { "idea": 0, "pilot": 2, "scaling": 0, "in_use": 0, "stalled": 1, "retired": 0 },
+        "open_blockers": { "people": 3, "process": 1, "data": 1, "technology": 0, "policy": 1 },
+        "open_blockers_total": 6,
+        "use_cases_blocked": { "people": 2, "process": 1, "data": 1, "technology": 0, "policy": 1 },
+        "stuck_by_type": { "people": 1, "process": 1, "data": 0, "technology": 0, "policy": 1 },
+        "stuck_untagged": 1,
+        "stuck_untagged_ids": ["U5"],
+        "stuck_by_type_ranked": ["people", "process", "policy", "data", "technology"]
+      }
+    },
+    "note": "Stages the PRD lists no count for are 0 by the counts it does list (seven use cases)."
+  },
+  {
+    "id": "R-02", "source": "PRD §9.1",
+    "input": { "evaluated": [], "pooled": [] },
+    "expected": {
+      "rollup": {
+        "by_stage": { "idea": 0, "pilot": 0, "scaling": 0, "in_use": 0, "stalled": 0, "retired": 0 },
+        "stuck": 0,
+        "stuck_ids": [],
+        "stuck_by_stage": { "idea": 0, "pilot": 0, "scaling": 0, "in_use": 0, "stalled": 0, "retired": 0 },
+        "open_blockers": { "people": 0, "process": 0, "data": 0, "technology": 0, "policy": 0 },
+        "open_blockers_total": 0,
+        "use_cases_blocked": { "people": 0, "process": 0, "data": 0, "technology": 0, "policy": 0 },
+        "stuck_by_type": { "people": 0, "process": 0, "data": 0, "technology": 0, "policy": 0 },
+        "stuck_untagged": 0,
+        "stuck_untagged_ids": []
+      },
+      "pooled": { "pooled_bps": null, "reported": 0, "unreported": 0, "no_roster": 0 }
+    }
+  },
+  {
+    "id": "R-03", "source": "PRD §9.1",
+    "input": {
+      "history": { "ownerNamed": true, "sponsorNamed": true, "stageChanges": [{ "to": "scaling", "effectiveOn": "2026-11-01", "sequence": 1 }], "roster": [], "checkIns": [],
+        "blockers": [{ "id": "b1", "type": "data", "title": "Illustrative blocker", "openedOn": "2026-11-10", "resolvedOn": "2026-12-01" }] },
+      "asOfEach": ["2026-11-30", "2026-12-01"]
+    },
+    "expected": [
+      { "rollup": { "open_blockers": { "data": 1 } } },
+      { "rollup": { "open_blockers": { "data": 0 } } }
+    ],
+    "note": "Illustrative: scaling since 2026-11-01. The use case is evaluated as of each day, then rolled up."
+  }
+]

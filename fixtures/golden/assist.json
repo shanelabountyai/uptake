@@ -1,0 +1,24 @@
+[
+  { "id": "X-01", "source": "PRD §10", "input": { "text": "Legal and compliance have not signed off" },
+    "expected": { "type": "policy", "counts": { "people": 0, "process": 0, "data": 0, "technology": 0, "policy": 2 } } },
+  { "id": "X-02", "source": "PRD §10", "input": { "text": "Reps say they have no time and their manager has not asked them to use it" },
+    "expected": { "type": "people", "counts": { "people": 2 } } },
+  { "id": "X-03", "source": "PRD §10", "input": { "text": "Waiting" },
+    "expected": { "type": null } },
+  { "id": "X-04", "source": "PRD §10", "input": { "text": "The data handoff between teams is unclear" },
+    "expected": { "type": null, "counts": { "process": 1, "data": 1 } } },
+  { "id": "X-05", "source": "PRD §10", "input": { "text": "Training, training, more training" },
+    "expected": { "type": "people", "counts": { "people": 1, "process": 0, "data": 0, "technology": 0, "policy": 0 } } },
+  {
+    "id": "X-06", "source": "PRD §10",
+    "input": {
+      "asOf": "2026-12-07",
+      "checkIns": [
+        { "id": "c1", "periodStart": "2026-11-15", "periodEnd": "2026-11-15", "activeCount": 4, "note": "Kickoff done.", "recordedOn": "2026-11-16", "byOwner": true },
+        { "id": "c2", "periodStart": "2026-11-30", "periodEnd": "2026-11-30", "activeCount": 5, "note": "Five reps used it for call notes this fortnight.", "recordedOn": "2026-12-01", "byOwner": true }
+      ]
+    },
+    "expected": "2 check-in(s) from 2026-11-15 to 2026-11-30. Latest: 5 reported active. Latest note: \"Five reps used it for call notes this fortnight.\"",
+    "note": "Illustrative: the recordedOn days and asOf, chosen so both check-ins are known."
+  }
+]
