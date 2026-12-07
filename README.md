@@ -2,6 +2,16 @@
 
 > Cloned from saas-foundation v1.7.0. Port 9200. Upgrade with `npm run foundation:status`; template-owned paths are listed in the template's plan §3.2.
 
+**uptake: AI Adoption Tracker.** An organisation tracks each AI use case or pilot with a named business owner and sponsor, its stage (idea, pilot, scaling, in use, stalled, retired), the people meant to use it, the training they have completed, usage check-ins the owner enters by hand, and blockers tagged by type (people, process, data, technology, policy). A stall rule, with its limits held as data, flags a use case that has had no owner check-in or no stage change for too long. A portfolio view shows where adoption is stuck and what is blocking it. The thesis it is built around is Shane's, and it is a thesis, not a measured finding: AI implementations fail on people and process gaps, not technology.
+
+> **Scope and honesty.** uptake is a learning and portfolio project by Lab Intelligence (Shane LaBounty). **It is not deployed, and no organisation has used it.** All data is synthetic: invented people and companies, `example.com` addresses. Every usage count is typed in by a person; nothing is scraped, read from a tool's logs or measured by uptake. The adoption measure and the stall flag are integer arithmetic on what people entered, under limits held as data. They do not show that a tool is used well, that a use case is worth its cost, or why a pilot stalled. Every limit, threshold and example value is illustrative: none is a benchmark, an industry figure or a recommendation. Any AI assist runs behind a fake model with a template fallback: this repository holds no API key and makes no model call. uptake shares no code and no data with Lab Intelligence's Stalled-Pilot Diagnostic.
+
+**Status (2026-12-07):** specified, and Phase 0 (this clone setup) done. No uptake product code exists yet. Spec: `docs/uptake/PRD.md`. Decisions: `docs/uptake/DECISIONS.md` (outranks the PRD). Plan: `docs/uptake/IMPLEMENTATION_PLAN.md`. Rules for Claude sessions: `CLAUDE.md`. Session state: `NEXT.md`.
+
+Everything below this line is the saas-foundation template's own README, kept as copied (billing was removed in Phase 0, D-005).
+
+---
+
 A Next.js 16 + Prisma 7 + Postgres template with the parts every multi-tenant app rebuilds: magic-link sign-in with TOTP,
 orgs and roles, one authorization path, an append-only audit log, share links, cron, and optional billing (Stripe) and
 notifications (SMS). Its safety rules are executable: `tests/invariants/` holds INV-01 to INV-28, and CI fails if one breaks.
