@@ -1,5 +1,16 @@
 # NEXT
 
+## ▶ 2026-12-07 (local, attended): Phase 2 decisions answered by Shane in session
+
+**Open item for the next session: Phase 2, by `docs/uptake/PHASE-2-PLAN.md`**, on a new branch from `phase-1` (or from `main` once #1 and #2 are merged). Model: Opus (schema, RLS, audit).
+
+Recorded as D-049 to D-053. **One change from the defaults: D-049, `UseCase` keeps a stored `stage` column**, written only by `changeStage` in the same transaction as its `StageChange`. A test proves it equals the replay after every write, and the engines never read it. The plan's 2.1, its structure test and its risk table were updated to match. D-050: "today" is the day in one IANA zone held as data. D-051: reversed roster dates are refused (two codes, each a `D-` row first). D-052: `AssistSuggestion` waits for Phase 3. D-053: the CI `uptake` job keeps all four checks.
+
+### You:
+
+1. **You:** merge PR #1 (kickoff), then #2 (Phase 1); GitHub retargets #2 to `main` when `kickoff` is deleted.
+2. **You:** the template `CLONES.md` row and the Nightly scan list (the first hand-off's steps 5 and 6) are still open.
+
 ## ▶ 2026-12-07 (local, attended, Claude Opus 5.5): Phase 1 built on branch `phase-1`, draft PR base `kickoff` (D-040). Stopped at the Phase 1 gate.
 
 **Open item for the next session:** none until Shane has reviewed Phase 1 and `docs/uptake/PHASE-2-PLAN.md`. After that: Phase 2, by that plan. Do not start it before the review.

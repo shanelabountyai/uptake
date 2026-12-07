@@ -11,7 +11,7 @@ Read `CLAUDE.md`, `docs/uptake/DECISIONS.md` (D-040 to D-048 are Phase 1's), PRD
 
 ## Order of work (test first)
 
-**2.1 Schema.** `uptake.prisma`: `UseCase` (name, description, `businessOwnerId`, `sponsorId`: nullable member references), `StageChange` (`useCaseId`, `to`, `effectiveOn` as a `date`, `sequence`, note, actor; unique `(useCaseId, sequence)`), `RosterEntry` (person name, optional `userId`, `addedOn`, `removedOn`, `trainedOn`, `trainingRecordedById`), `CheckIn` (period, `activeCount`, note, `recordedOn`, `byOwner`, `supersedesId` unique, author), `Blocker` (`type` as text, title, note, `openedOn`, `resolvedOn`, `reopensId`, opened and resolved by). Every table: `orgId`, an RLS policy from `npm run rls:policies`, an export-hook entry, a harness row. **No column for a flag, reason, rate, due date or (unless Decision 1 says otherwise) the current stage** (AC-7, D-023).
+**2.1 Schema.** `uptake.prisma`: `UseCase` (name, description, `businessOwnerId`, `sponsorId`: nullable member references), `StageChange` (`useCaseId`, `to`, `effectiveOn` as a `date`, `sequence`, note, actor; unique `(useCaseId, sequence)`), `RosterEntry` (person name, optional `userId`, `addedOn`, `removedOn`, `trainedOn`, `trainingRecordedById`), `CheckIn` (period, `activeCount`, note, `recordedOn`, `byOwner`, `supersedesId` unique, author), `Blocker` (`type` as text, title, note, `openedOn`, `resolvedOn`, `reopensId`, opened and resolved by). Every table: `orgId`, an RLS policy from `npm run rls:policies`, an export-hook entry, a harness row. **No column for a flag, reason, rate, due date** (AC-7, D-023). `UseCase` keeps a `stage` column, written only by `changeStage` in the same transaction as its `StageChange` (D-049).
 
 **2.2 Append-only.** Database triggers refuse `UPDATE` and `DELETE` on `StageChange` and `CheckIn` (AC-9). Test: each is refused with the trigger's error.
 
@@ -29,7 +29,7 @@ Read `CLAUDE.md`, `docs/uptake/DECISIONS.md` (D-040 to D-048 are Phase 1's), PRD
 
 ## Exit criteria
 
-1. AC-7: a structure test scans `uptake.prisma` and fails on a column named like a flag, reason, rate, percentage, due date or (per Decision 1) stage.
+1. AC-7: a structure test scans `uptake.prisma` and fails on a column named like a flag, reason, rate, percentage, due date, or a `stage` column on any table other than `UseCase` (D-049); a second test proves `UseCase.stage` equals the `StageChange` replay after every write.
 2. AC-8: every golden case with a history gives the fixture's expected value through the database.
 3. AC-9: `UPDATE` and `DELETE` on `StageChange` and `CheckIn` are refused by the database.
 4. AC-10: the template's invariants green with uptake's tables; every uptake table has `orgId`, an RLS policy and an export-hook entry; `foundation:drift` clean (CI job `uptake`).
@@ -43,13 +43,13 @@ Read `CLAUDE.md`, `docs/uptake/DECISIONS.md` (D-040 to D-048 are Phase 1's), PRD
 | Risk | Handling |
 |---|---|
 | A `date` column read through a JavaScript `Date` shifts a day in a non-UTC zone | Read `date` columns as strings at the boundary; a test under a non-UTC server zone |
-| The latest stage replayed from `StageChange` disagrees with what a listing shows | No stored stage by default (Decision 1); if one is kept, a test proves it equals the replay after every write |
+| The latest stage replayed from `StageChange` disagrees with what a listing shows | `UseCase.stage` is kept (D-049); a test proves it equals the replay after every write, and the engines never read it |
 | Two writers append a `StageChange` with the same sequence | Unique `(useCaseId, sequence)`; the service takes the next sequence inside the transaction and retries once on a conflict |
 | Row-fact authorization collides with the template's invariants | Stop and report; no template edit |
 
 ## Decisions for Shane (Phase 2)
 
-Each has a default in force; Phase 2 proceeds on the default and records it as a `D-` row.
+**Answered 2026-12-07: D-049 (option B, a stored stage), D-050, D-051, D-052 (defaults).**
 
 1. **A stored current stage for listing?** A: no; the current stage is always the replay of `StageChange` (D-023's reasoning). B: keep a `stage` column on `UseCase` for listing, with a test that it equals the replay after every write. **Default: A.** The portfolio has to load every history anyway to evaluate the stall rule.
 2. **Which calendar day is "today"?** A: the UTC day of `src/core/clock.ts`'s `now()`. B: the day in one IANA zone held as data (a `time_zone` value in a rules file, illustrative `America/Chicago`), converted with the built-in `Intl.DateTimeFormat`, no library. C: a zone per workspace, as a column. **Default: B.** A day-limit rule read in UTC flips at 6 p.m. in Chicago; B needs no dependency and no schema for it.
