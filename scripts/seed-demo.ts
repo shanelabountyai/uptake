@@ -5,6 +5,7 @@ import { db } from '@/core/db'; // importing it is what refuses a cloud database
 import { asSystem } from '@/core/db/rls';
 import { env } from '@/core/env';
 import type { Role } from '@/generated/prisma/enums';
+import { seedQuillfeather } from './uptake-seed';
 
 // Demo data (spec §7, D-8): two orgs, an owner, admin and member in each. Only this script sets `isDemo`,
 // and the cloud guard in `@/core/db` refuses a non-local database unless ALLOW_CLOUD_DB=1.
@@ -83,7 +84,8 @@ async function seedSso(db: Parameters<Parameters<typeof asSystem>[0]>[0]): Promi
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const lines = await seedDemo();
+  // uptake (D-079, D-084): the command also seeds Quillfeather Supply; seedDemo() stays the template's (INV-27 counts its users).
+  const lines = [...(await seedDemo()), ...(await seedQuillfeather())];
   console.log(`Seeded demo accounts. Sign in at /demo (DEMO_MODE=1):\n  ${lines.join('\n  ')}`);
   console.log(`TOTP secret for the (TOTP) accounts, for an authenticator app: ${DEMO_TOTP_SECRET}`);
   await db.$disconnect();
