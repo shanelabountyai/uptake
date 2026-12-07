@@ -7,7 +7,7 @@ Not deployed. Nothing here is a release to anyone; this file records where the c
 | Artifact | URL | Date |
 |---|---|---|
 | Exec brief, `uptake in Brief` | https://claude.ai/artifact/1jUaSeoc4TYhTA2TuzcNvc | 2026-12-07 |
-| LinkedIn drafts (Lab Intelligence Ledger, tagged uptake) | not yet drafted | — |
+| LinkedIn drafts #191 (AI) and #192 (Impact), Lab Intelligence Ledger, project `uptake` | https://claude.ai/artifact/Ai5xKScgT2sWtqXRQ1ZA8i | 2026-12-07 |
 | Cost review | `docs/uptake/DECISIONS.md` D-086 | 2026-12-07 |
 | Demo script | `docs/DEMO.md` | 2026-12-07 |
 

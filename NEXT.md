@@ -1,5 +1,39 @@
 # NEXT
 
+## ▶ 2026-12-07 (local, attended): Phase 4.4 closeout done except the 4.3 hand check
+
+**Open item for the next session: the Phase 4 gate, once Shane reports the 4.3 accessibility hand check.** Write down what he found (and fix anything it turns up), then re-gate and close Phase 4.
+
+### Built
+
+- **Cost review**, D-086: measured, nothing bills. No Vercel project (`vercel project inspect uptake`: `There is no project for "uptake"`), no Neon project in either org, no CI `schedule`, public repo, no model key.
+- **Exec brief** `uptake in Brief`: https://claude.ai/artifact/1jUaSeoc4TYhTA2TuzcNvc (Claude Doc, matched to Countersign in Brief).
+- **LinkedIn drafts** #191 (AI: only the owner's check-in counts, D-013/D-010) and #192 (Impact: the vanished check-in, D-082/D-076) in the Ledger, queued at the end after #190 (MarTech). Shane picked A and B; C (count people, not log-ins) and D (D-083, a repeat of the 'tests ran but not the ones you thought' theme) were not drafted.
+- `docs/RELEASE_NOTES.md`: every artifact URL and the gate at the brief.
+
+### Gate, as printed (local, macOS, local Postgres `uptake_test`)
+
+| Command | Result |
+|---|---|
+| `TZ=America/Chicago npm test` | `Test Files 57 passed (57)`, `Tests 1797 passed \| 26 skipped (1823)`, exit 0 |
+| `npm run uptake:eval` | `uptake:eval: 63/63 golden cases pass` |
+| `npm run test:uptake` | `Tests 1357 passed (1357)` |
+| `npm run uptake:lint` | `uptake:lint: 12 files, 0 problems` |
+| `npm run fixtures:check` | `fixtures:check: 6 files, 0 problems` |
+| CI on PR #5 | `ci (off)`, `modules-removed`, `uptake`: pass |
+
+e2e was not re-run this session (docs only); the last sweep was `19 passed`, below.
+
+### Not done
+
+- The Ledger's project filter has no `uptake` chip: its project list is in the page's HTML, and adding one means republishing the page. The cards show the `uptake` tag.
+
+### You:
+
+1. **You:** the 4.3 hand check: keyboard only through the four persona paths in `docs/DEMO.md`, then VoiceOver on a use-case page.
+2. **You:** read posts #191 and #192 aloud in the Ledger before they go out.
+3. **You:** merge #1 to #5 in order. The template `CLONES.md` row and the Nightly scan list are still open.
+
 ## ▶ 2026-12-07 (local, attended, Claude Opus 5.5): Phase 4.1, 4.2 and the DEMO.md part of 4.4 built on branch `phase-4`, draft PR base `phase-3`
 
 **Open item for the next session: the rest of Phase 4.4 (closeout), then the Phase 4 gate.** In order:
