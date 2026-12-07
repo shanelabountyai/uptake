@@ -109,6 +109,7 @@ model Org {
   rosterEntries  RosterEntry[] // app
   checkIns       CheckIn[] // app
   blockers       Blocker[] // app
+  assistSuggestions AssistSuggestion[] // app
 }
 
 model Membership {

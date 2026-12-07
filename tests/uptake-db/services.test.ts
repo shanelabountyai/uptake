@@ -70,7 +70,7 @@ async function readyUseCase() {
   const uc = id(await createUseCase(lead, { name: 'Invoice triage assistant' }));
   id(await nameOwner(lead, uc, owner.userId));
   id(await nameSponsor(lead, uc, sponsor.userId));
-  const seat = id(await addToRoster(owner, uc, { personName: 'Pat Example', userId: participant.userId, addedOn: today() }));
+  const seat = id(await addToRoster(owner, uc, { personName: 'Pat Example', userId: participant.userId, addedOn: addDays(today(), -1) })); // a day back, so a removal can be after it and not in the future (D-069)
   return { uc, seat };
 }
 
@@ -131,7 +131,7 @@ describe('every write is audited once, in its transaction', () => {
     const b = id(await openBlocker(owner, uc, { type: 'data', title: 'Export is missing', openedOn: day }));
     id(await resolveBlocker(owner, uc, b, day));
     id(await recordTraining(participant, uc, seat, day));
-    id(await removeFromRoster(owner, uc, seat, addDays(day, 1)));
+    id(await removeFromRoster(owner, uc, seat, day));
     const events = await audits();
     expect(events.map((e) => e.action)).toEqual([
       'usecase.created',
@@ -167,7 +167,7 @@ describe('facts the service sets', () => {
   it('a check-in is refused with the engine codes', async () => {
     const { uc } = await readyUseCase();
     const day = today();
-    expect(await recordCheckIn(owner, uc, { periodStart: day, periodEnd: day, activeCount: 2, note: ' ' })).toEqual({ ok: false, codes: ['COUNT_EXCEEDS_ROSTER', 'NOTE_REQUIRED'] });
+    expect(await recordCheckIn(owner, uc, { periodStart: day, periodEnd: day, activeCount: 2, note: ' ' })).toEqual({ ok: false, codes: ['COUNT_EXCEEDS_ROSTER', 'NOTE_REQUIRED'], rosterSize: 1 }); // AC-12 carries the size
   });
 
   it('a blocker type outside the taxonomy is refused', async () => {
@@ -187,8 +187,8 @@ describe('D-051 roster dates are refused at write', () => {
   it('removedOn on or before addedOn, and trainedOn before addedOn', async () => {
     const { uc, seat } = await readyUseCase();
     const day = today();
-    expect(await removeFromRoster(owner, uc, seat, day)).toEqual({ ok: false, codes: ['REMOVED_NOT_AFTER_ADDED'] });
-    expect(await recordTraining(owner, uc, seat, addDays(day, -1))).toEqual({ ok: false, codes: ['TRAINED_BEFORE_ADDED'] });
+    expect(await removeFromRoster(owner, uc, seat, addDays(day, -1))).toEqual({ ok: false, codes: ['REMOVED_NOT_AFTER_ADDED'] });
+    expect(await recordTraining(owner, uc, seat, addDays(day, -2))).toEqual({ ok: false, codes: ['TRAINED_BEFORE_ADDED'] });
     expect(await addToRoster(owner, uc, { personName: ' ', addedOn: day, trainedOn: addDays(day, -1) })).toEqual({ ok: false, codes: ['NAME_REQUIRED', 'TRAINED_BEFORE_ADDED'] });
     expect(await addToRoster(owner, uc, { personName: 'x', addedOn: '2026-02-30' })).toEqual({ ok: false, codes: ['BAD_DATE'] });
   });

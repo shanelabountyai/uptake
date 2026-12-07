@@ -20,6 +20,7 @@ model UseCase {
   roster          RosterEntry[]
   checkIns        CheckIn[]
   blockers        Blocker[]
+  assists         AssistSuggestion[]
 
   @@index([orgId])
 }
@@ -106,6 +107,26 @@ model Blocker {
   resolvedById String?   @db.Uuid
   createdAt    DateTime  @default(now()) @db.Timestamptz(6)
   updatedAt    DateTime  @updatedAt @db.Timestamptz(6)
+
+  @@index([orgId])
+  @@index([useCaseId])
+}
+
+/// Plan 3.6, D-052: a person's click on an assist suggestion. Written only on that click; the engines never read it.
+/// `output` is what the assist showed (a summary, or a blocker type id; null for "no suggestion"). Notes are not copied.
+model AssistSuggestion {
+  id          String   @id @default(uuid()) @db.Uuid
+  orgId       String   @db.Uuid
+  org         Org      @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  useCaseId   String   @db.Uuid
+  useCase     UseCase  @relation(fields: [useCaseId], references: [id], onDelete: Cascade)
+  kind        String // 'summary' | 'blocker_type'
+  source      String // 'fake' | 'template'
+  output      String?
+  decision    String // 'accepted' | 'declined'
+  blockerId   String?  @db.Uuid // the blocker opened with this suggestion in view (kind blocker_type)
+  decidedById String   @db.Uuid
+  createdAt   DateTime @default(now()) @db.Timestamptz(6)
 
   @@index([orgId])
   @@index([useCaseId])

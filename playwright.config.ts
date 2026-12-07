@@ -8,6 +8,12 @@ export default defineConfig({
   fullyParallel: false,
   reporter: 'list',
   use: { baseURL: `http://localhost:${PORT}` },
+  // D-077: uptake's specs re-run the demo seed, which is not safe to run concurrently (Org upsert). They run after the
+  // template's specs, never beside them.
+  projects: [
+    { name: 'template', testIgnore: /uptake\// },
+    { name: 'uptake', testMatch: /uptake\/.*\.spec\.ts$/, dependencies: ['template'] },
+  ],
   webServer: {
     command: process.env.E2E_DEV ? 'npm run dev:test' : 'npm run e2e:server',
     url: `http://localhost:${PORT}/api/health`,

@@ -1,5 +1,70 @@
 # NEXT
 
+## ▶ 2026-12-07 (local, attended): Phase 4 decisions answered by Shane in session
+
+**Open item for the next session: Phase 4, following `docs/uptake/PHASE-4-PLAN.md`.** Start a new branch `phase-4` from `phase-3` (PRs #1 to #4 are still unmerged drafts) and open a draft PR with base `phase-3`. Model: **Sonnet** (Shane's pick); switch to Opus only if the seed forces a service change.
+
+Shane took all 3 defaults, recorded as D-078 to D-080:
+- D-078: the seed's today is the real today, every date shifted relative to it.
+- D-079: the seed goes through the template's demo hook, so `/demo` shows Quillfeather.
+- D-080: draft the exec brief and LinkedIn posts in Phase 4.
+
+### You:
+
+1. **You:** merge #1, #2, #3, then #4. Phase 4 does not wait on the merges.
+2. **You:** the template `CLONES.md` row and the Nightly scan list are still open.
+
+## ▶ 2026-12-07 (local, attended, Claude Opus 5.5): Phase 3 built on branch `phase-3`, draft PR base `phase-2`. Stopped at the Phase 3 gate.
+
+**Open item for the next session:** none until Shane has reviewed Phase 3 and `docs/uptake/PHASE-4-PLAN.md` (3 Decisions). After that, Phase 4 by that plan. Model: Sonnet fits most of it (seed, specs, documents); use Opus if the seed needs a service change.
+
+### Built
+
+- 11 `orgAction`s in `src/app/o/[org]/use-cases/actions.ts`, one per service plus `decideSummary`. Every id is a `ref()`. **INV-01 to INV-04 drive all 11 and pass with no template change.**
+- Pages: `use-cases` (list, plus create for a lead), `use-cases/[id]` (people, stage control, roster and training, check-in form and history with superseded rows marked, blockers, assist, history from audit events per D-066), `portfolio` (counts by stage, the stuck list, blockers by type, pooled adoption with `stuck_untagged`, `unreported` and `no_roster` called out, the seats note), `my-training`, `rules` (read-only, each block labelled illustrative). Nav links in the clone-owned org layout.
+- Assist: `src/lib/uptake-server/assist/` holds the port, `FakeAssistModel` and the template fallback. The switch is `rules/uptake/assist.json`. `AssistSuggestion` is written only on a person's click (model, migration, RLS, export entry, harness row).
+- `src/lib/uptake-server/read.ts`: views derived on read, `callouts` (AC-13) and `rate` (AC-14). `messages.ts`: one sentence per code, every code shown in order, and AC-12's roster size.
+- Roster engine: `ADDED_IN_FUTURE`, `REMOVED_IN_FUTURE`, `TRAINED_IN_FUTURE`.
+- Tests: `tests/uptake-db/phase3.test.ts` (17 tests, one `describe` named for each of AC-12 to AC-16). `e2e/uptake/use-cases.spec.ts` covers the lead's path, AC-12 and AC-14 on screen, and AC-17's automated pass.
+- `docs/uptake/PHASE-4-PLAN.md`.
+
+### Decided (D-067 to D-077)
+
+D-067, D-068 and D-069 are the three future-date roster codes. **D-069 (removal dates) is Shane's choice in session**: a side review noticed that D-065 had not said which roster dates it covered. D-070: `NotAllowed` extends `Refused`. D-071: day strings stay plain in zod, and the write path answers `BAD_DATE`. D-072: a foreign `supersedes` or `reopens` id is `notFound`. D-073: the assist switch is held as data. D-074: what an assist click stores. D-075: the harness rows use fixed ids. D-076: uptake's form keeps the input on a refusal. D-077: the e2e project order.
+
+### Found along the way
+
+- **The template's `ActionForm` wipes a form on a refusal.** React resets an action form after every submit, so a refused check-in lost its note (found by the e2e). uptake uses its own `UptakeForm` (D-076). The template should take this upstream.
+- **The template's demo seed is not safe to run concurrently.** Three specs seeding at once failed on `Org_slug_key` with 5 workers. uptake's project now runs after the template's (D-077). `demo.spec` and `security-pages.spec` still seed side by side, as before. This is a template issue.
+- Phase 2's `seedApp` used random ids, which made every own-org harness call `notFound` once actions existed. Fixed ids now (D-075).
+- **Not test-first this phase:** the actions and pages were written before `phase3.test.ts`. The tests came in the same session, before any commit.
+
+### Gate, as printed (local, macOS, local Postgres `uptake_test`)
+
+| Exit criterion | Command | Result |
+|---|---|---|
+| 1, 2 | `TZ=America/Chicago npm test` | `Test Files 56 passed (56)`, `Tests 1794 passed \| 26 skipped (1820)`, exit 0. The first run had 4 failures, all caused by this phase: FR-06 guard order on the use-case page, two Phase 2 tests using a future removal date or the old refusal shape, and the table count. Fixed, then this run. |
+| 1 | `TZ=America/Chicago npx dotenv -e .env.test -- vitest run tests/uptake-db` | `Test Files 7 passed (7)`, `Tests 52 passed (52)` |
+| 2 | `vitest run tests/invariants/inv-01-04-22-actions.test.ts` | `Tests 14 passed (14)`, with the 11 uptake actions discovered |
+| 3 | `npm run uptake:eval` | `uptake:eval: 63/63 golden cases pass` |
+| 3 | `npm run test:uptake` | `Tests 1357 passed (1357)` |
+| 3 | `npm run uptake:lint` | `uptake:lint: 12 files, 0 problems` |
+| 3 | `npm run fixtures:check` | `fixtures:check: 6 files, 0 problems` |
+| 4 | `npm run lint` | `✖ 1 problem (0 errors, 1 warning)`, the same template-shaped `org-hooks.ts` warning |
+| 4 | `npm run typecheck` | exit 0 |
+| 4 | `TZ=America/Chicago npm run test:e2e` (production build) | `14 passed`, exit 0 (13 template + 1 uptake). The first sweep had 1 failure (`Org_slug_key`, D-077) |
+| 4 | `npm run foundation:drift` | `foundation:drift: clean against v1.7.0 (modules removed: billing)` |
+| 4 | `npm run foundation:check-modules` | `modules removed (billing, notifications, sso, apikeys): validate, generate, typecheck, unit tests, build and drift all pass` |
+
+**Not done: the AC-17 hand check** (keyboard alone through each page, plus a screen reader). Only the automated pass ran: every visible control has a label, every enabled control is tabbable, and the stage refusal was submitted by keyboard. Phase 4.3 carries the hand check. CI on PR #4: **all 3 jobs pass** (`uptake`, `ci (off)`, `modules-removed`).
+
+### You:
+
+1. **You:** review the Phase 3 pull request and `docs/uptake/PHASE-4-PLAN.md`, and answer its 3 decisions (defaults: the seed's today is the real today; the seed goes through the demo hook; draft the brief and posts in Phase 4).
+2. **You:** merge #1, #2 and #3, then this one.
+3. **You:** consider taking two items upstream to the template: `ActionForm` clearing on a refusal (D-076), and the demo seed's concurrent `Org` upsert (D-077).
+4. **You:** the template `CLONES.md` row and the Nightly scan list are still open.
+
 ## ▶ 2026-12-07 (local, attended): Phase 3 decisions answered by Shane in session
 
 **Open item for the next session: Phase 3, following `docs/uptake/PHASE-3-PLAN.md`.** Start a new branch `phase-3` from `phase-2`, because PRs #1, #2 and #3 are still unmerged drafts. Open a draft PR with base `phase-2`. Model: Opus, because the actions run against the template's invariants.

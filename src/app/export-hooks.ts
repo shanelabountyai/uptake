@@ -13,6 +13,7 @@ export const exportTables: readonly ExportTable[] = [
   { name: 'RosterEntry', rows: (tx, orgId) => tx.rosterEntry.findMany({ where: { orgId }, orderBy: { createdAt: 'asc' } }) },
   { name: 'CheckIn', rows: (tx, orgId) => tx.checkIn.findMany({ where: { orgId }, orderBy: { createdAt: 'asc' } }) },
   { name: 'Blocker', rows: (tx, orgId) => tx.blocker.findMany({ where: { orgId }, orderBy: { createdAt: 'asc' } }) },
+  { name: 'AssistSuggestion', rows: (tx, orgId) => tx.assistSuggestion.findMany({ where: { orgId }, orderBy: { createdAt: 'asc' } }) },
 ];
 
 // An org-owned table left out on purpose, with the reason. INV-34 fails on any model with an orgId column that is in
