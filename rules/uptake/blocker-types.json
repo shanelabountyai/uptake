@@ -1,0 +1,11 @@
+{
+  "illustrative": true,
+  "version": 1,
+  "types": [
+    { "id": "people", "label": "People", "description": "Skills, time, trust, habits, incentives, a missing owner or sponsor." },
+    { "id": "process", "label": "Process", "description": "The workflow around the tool: handoffs, steps, who does what, when it is used." },
+    { "id": "data", "label": "Data", "description": "The data it needs is missing, poor, or not reachable." },
+    { "id": "technology", "label": "Technology", "description": "The tool itself: capability, integration, reliability, cost of running it." },
+    { "id": "policy", "label": "Policy", "description": "Rules and approvals: legal, security, compliance, procurement." }
+  ]
+}

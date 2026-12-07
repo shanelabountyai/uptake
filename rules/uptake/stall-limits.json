@@ -1,0 +1,14 @@
+{
+  "illustrative": true,
+  "version": 1,
+  "freshness_days": 30,
+  "note_max_chars": 2000,
+  "stages": {
+    "idea": { "checkin_days": null, "stage_days": 60, "owner_required": false },
+    "pilot": { "checkin_days": 14, "stage_days": 90, "owner_required": true },
+    "scaling": { "checkin_days": 14, "stage_days": 120, "owner_required": true },
+    "in_use": { "checkin_days": 30, "stage_days": null, "owner_required": true },
+    "stalled": { "checkin_days": 30, "stage_days": 60, "owner_required": true },
+    "retired": { "checkin_days": null, "stage_days": null, "owner_required": false }
+  }
+}
