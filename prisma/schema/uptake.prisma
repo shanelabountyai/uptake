@@ -1,0 +1,112 @@
+// uptake's own tables (Phase 2). Dates of fact are `@db.Date` columns, read and written as `YYYY-MM-DD` at the
+// boundary (src/lib/uptake-server/days.ts). Nothing derived is stored: no flag, reason, rate, percentage or due date
+// (AC-7, D-023). The one cache is UseCase.stage (D-049). Member ids carry no foreign key, like Invite.invitedById:
+// the row outlives a removed member (D-054).
+
+/// One AI use case or pilot. Created in `idea` by `createUseCase`, which writes its first StageChange.
+model UseCase {
+  id              String        @id @default(uuid()) @db.Uuid
+  orgId           String        @db.Uuid
+  org             Org           @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  name            String
+  description     String        @default("")
+  businessOwnerId String?       @db.Uuid // a current fact (D-034); set by nameOwner
+  sponsorId       String?       @db.Uuid // a current fact (D-034); set by nameSponsor
+  stage           String // D-049: a cache of the StageChange replay, written only by createUseCase/changeStage in the same transaction. Engines never read it
+  createdById     String        @db.Uuid
+  createdAt       DateTime      @default(now()) @db.Timestamptz(6)
+  updatedAt       DateTime      @updatedAt @db.Timestamptz(6)
+  stageChanges    StageChange[]
+  roster          RosterEntry[]
+  checkIns        CheckIn[]
+  blockers        Blocker[]
+
+  @@index([orgId])
+}
+
+/// Append-only (AC-9: a trigger refuses UPDATE and DELETE except by the whole workspace's deletion).
+model StageChange {
+  id          String   @id @default(uuid()) @db.Uuid
+  orgId       String   @db.Uuid
+  org         Org      @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  useCaseId   String   @db.Uuid
+  useCase     UseCase  @relation(fields: [useCaseId], references: [id], onDelete: Cascade)
+  sequence    Int // 1, 2, 3 … per use case; orders same-day changes
+  from        String? // null on the creation row
+  to          String
+  effectiveOn DateTime @db.Date
+  note        String   @default("")
+  actorId     String   @db.Uuid
+  createdAt   DateTime @default(now()) @db.Timestamptz(6)
+
+  @@unique([useCaseId, sequence])
+  @@index([orgId])
+}
+
+/// A seat on a use case. A person on two use cases is two entries (PRD §5.1).
+model RosterEntry {
+  id                   String    @id @default(uuid()) @db.Uuid
+  orgId                String    @db.Uuid
+  org                  Org       @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  useCaseId            String    @db.Uuid
+  useCase              UseCase   @relation(fields: [useCaseId], references: [id], onDelete: Cascade)
+  personName           String
+  userId               String?   @db.Uuid // the member this seat belongs to, if any: they may record their own training
+  addedOn              DateTime  @db.Date
+  removedOn            DateTime? @db.Date
+  trainedOn            DateTime? @db.Date
+  trainingRecordedById String?   @db.Uuid
+  createdById          String    @db.Uuid
+  createdAt            DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt            DateTime  @updatedAt @db.Timestamptz(6)
+
+  @@index([orgId])
+  @@index([useCaseId])
+}
+
+/// Append-only (AC-9). A correction is a new row naming the one it replaces; a row is superseded at most once.
+model CheckIn {
+  id           String    @id @default(uuid()) @db.Uuid
+  orgId        String    @db.Uuid
+  org          Org       @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  useCaseId    String    @db.Uuid
+  useCase      UseCase   @relation(fields: [useCaseId], references: [id], onDelete: Cascade)
+  periodStart  DateTime  @db.Date
+  periodEnd    DateTime  @db.Date
+  activeCount  Int
+  note         String
+  recordedOn   DateTime  @db.Date // from the clock at write time, never typed
+  byOwner      Boolean // the author was the business owner at write time: a fact, stored
+  supersedesId String?   @unique @db.Uuid
+  supersedes   CheckIn?  @relation("Supersedes", fields: [supersedesId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  supersededBy CheckIn?  @relation("Supersedes")
+  authorId     String    @db.Uuid
+  createdAt    DateTime  @default(now()) @db.Timestamptz(6)
+
+  @@index([orgId])
+  @@index([useCaseId])
+}
+
+/// `type` is an id from rules/uptake/blocker-types.json, kept as text so the taxonomy stays data.
+model Blocker {
+  id           String    @id @default(uuid()) @db.Uuid
+  orgId        String    @db.Uuid
+  org          Org       @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  useCaseId    String    @db.Uuid
+  useCase      UseCase   @relation(fields: [useCaseId], references: [id], onDelete: Cascade)
+  type         String
+  title        String
+  note         String?
+  openedOn     DateTime  @db.Date
+  resolvedOn   DateTime? @db.Date
+  reopensId    String?   @db.Uuid
+  reopens      Blocker?  @relation("Reopens", fields: [reopensId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  reopenedBy   Blocker[] @relation("Reopens")
+  openedById   String    @db.Uuid
+  resolvedById String?   @db.Uuid
+  createdAt    DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt    DateTime  @updatedAt @db.Timestamptz(6)
+
+  @@index([orgId])
+  @@index([useCaseId])
+}
