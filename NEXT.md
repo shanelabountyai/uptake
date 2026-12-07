@@ -1,5 +1,33 @@
 # NEXT
 
+## ▶ 2026-12-07 (local, attended, Claude Opus 5.5): five-lens review, three PRDs on branch `review-2026-12-07`
+
+**Open item for the next session: build PRD-01, then PRD-02, then PRD-03**, one branch and one draft pull request each, each cut from `main` after the previous one merges. Docs only so far: no code changed.
+
+1. [`docs/uptake/prds/PRD-01-rule-fidelity-writes.md`](docs/uptake/prds/PRD-01-rule-fidelity-writes.md): refuse future blocker dates, sponsor may not decide the summary, one reopen per blocker, no training on a removed seat, note cap, blocker type change (audited), concurrency test. **Model: Opus** (rules, permissions, audit).
+2. [`docs/uptake/prds/PRD-02-accessible-forms-tables.md`](docs/uptake/prds/PRD-02-accessible-forms-tables.md): focus after submit, errors tied to fields, tables at 390px, roster labels. **Model: Sonnet.**
+3. [`docs/uptake/prds/PRD-03-readable-ui.md`](docs/uptake/prds/PRD-03-readable-ui.md): plain words for codes, token stylesheet, grouped nav, title; one blocker form as an optional last step. **Model: Sonnet.**
+
+### Decided
+
+- D-089: the review's order (0 Blocker, 8 Major, 26 Minor after duplicates were removed), approved by Shane as is. No PRD for CR-5 (suspected; prove it first), UX-12/14/15 (Later) or SEC-4 (template, upstream).
+- D-090 to D-094: Shane's decisions A to E in chat (stylesheet; type change as a current fact, amends D-060; one reopen, amends D-044; sentence before code; summary decisions for owner and lead only, confirms D-058).
+- D-095: `ALREADY_REOPENED`, `OPENED_IN_FUTURE`, `RESOLVED_IN_FUTURE` reserved, with their place in the order (amends D-044, D-056). Not built.
+
+### Gate
+
+Not run: this branch changes documents only (`docs/uptake/prds/*`, `docs/uptake/DECISIONS.md`, `NEXT.md`). The last gate is the one below.
+
+### Not done
+
+- `src/core/ui/action-form.tsx` (template-owned) has the same lost-focus defect as uptake's form (A11Y-1). It goes upstream to saas-foundation, not here.
+
+### You:
+
+1. **You:** review and merge the draft pull request for `review-2026-12-07` (documents only).
+2. **You:** start the next session on **Opus** for PRD-01.
+3. **You:** raise the `action-form.tsx` focus defect and the `npm audit` findings (SEC-4) in saas-foundation.
+
 ## ▶ 2026-12-07 (local, attended): Phase 4 closed
 
 **No open build item.** Phase 4 is closed, and so is the project's definition of done (DEMO.md, exec brief, Ledger drafts #191 and #192, cost review D-086). What remains is listed under "You:" below.
