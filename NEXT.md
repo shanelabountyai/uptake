@@ -15,7 +15,10 @@
 - `tests/uptake-db/` (6 files, 34 tests): structure (AC-7), golden through the database (AC-8: 47 cases with a history plus the pooled cases built on them, all 4 files match), append-only (AC-9), services (D-049 cache equals replay after each of 11 writes; AC-11; audit; row-fact authorization; D-051), day columns in 4 process zones, rules at start.
 - `docs/uptake/PHASE-3-PLAN.md`.
 
-### Decided (D-054 to D-061)
+### Decided (D-054 to D-062)
+
+**D-062 (after the first hand-off, from a side review):** a departed owner or sponsor is cleared by `onMembershipEnded` and audited, so the use case reads as unowned. Re-gated: `TZ=America/Chicago npm test` → `Test Files 55 passed (55)`, `Tests 1777 passed | 25 skipped (1802)`, exit 0; `foundation:drift` clean.
+
 
 D-054 schema details (member ids without FK; self-references NO ACTION; billing's leftover tables not dropped) · D-055 roster codes · D-056 `ALREADY_RESOLVED`, resolve checks dates only · D-057 append-only exception for workspace deletion · D-058 who may write; row lock instead of a retry; no action yet, so INV-01 to INV-04 meet uptake in Phase 3 · D-059 `calendar.json` · D-060 audit action names · D-061 local `.env.test`, `tests/uptake-db/`, `test:uptake` scoped to `tests/uptake/`.
 
