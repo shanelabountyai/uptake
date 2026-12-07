@@ -4,6 +4,8 @@
 
 **Open item for the next session:** none until Shane has reviewed. After that: Phase 1, by `docs/uptake/PHASE-1-PLAN.md`. Do not start it before the review.
 
+**Two sessions wrote this branch (D-036).** The first built everything below and stopped before writing the pull request body. A second firing of the same task found the branch, rebuilt nothing, spot-checked the examples (17 day counts, 6 divisions: all matched), added D-036 and wrote the pull request body.
+
 **Reading taken:** the brief's five steps, with Phase 0 committed first so CI could run while the documents were written (D-006).
 
 **One thing did not go as the brief said:** `shanelabountyai/saas-foundation` was not attached to the session (a scheduled run cannot attach a repository; the GitHub API refused it). The v1.7.0 tree was taken from the tag's commit object `4938406` inside the attached `truckroll` repository and is blob-for-blob equal to optbook's "tree as copied" commit (D-004). The template's `main` was not read.
@@ -11,7 +13,7 @@
 ### Built
 
 - **PRD** `docs/uptake/PRD.md`: personas, lifecycle state machine, check-in model, blocker taxonomy as data, stall rule, adoption measure, portfolio view, audit trail, roles, AI assist behind a fake, 18 acceptance criteria, non-goals, "Not verified", 12 Decisions for Shane. **63 worked examples** derived by hand: D 6 (day arithmetic), L 15 (lifecycle), S 19 (stall), A 14 (adoption), R 3 (roll-up), X 6 (assist fallback).
-- **Kit**: `CLAUDE.md`, this file, `docs/uptake/DECISIONS.md` (O-1 to O-10, D-001 to D-035), `docs/uptake/IMPLEMENTATION_PLAN.md`, `README.md` with the scope-honesty block (identical to the PRD's: checked by script, `True`).
+- **Kit**: `CLAUDE.md`, this file, `docs/uptake/DECISIONS.md` (O-1 to O-10, D-001 to D-036), `docs/uptake/IMPLEMENTATION_PLAN.md`, `README.md` with the scope-honesty block (identical to the PRD's: checked by script, `True`).
 - **Phase 0**: v1.7.0 tree (313 files), `npm run new-project -- uptake 9200`, `billing` removed by `removeModule` (`present: notifications,sso,apikeys`), uptake row in this repo's `CLONES.md` copy, CI as the template ships it. No product code.
 - **Phase 1 plan** `docs/uptake/PHASE-1-PLAN.md` with 5 Decisions for Shane. Phase 1 was not started.
 - **Review**: one fresh agent recomputed all 63 examples from the rule text: no arithmetic slip; 5 must-fix (contradictions and gaps), all fixed in the documents, no expected value changed (D-033 to D-035, review log). Nobody re-reviewed the fixes.
@@ -37,11 +39,11 @@ CI on the pull request, head `25424b8` (the Phase 0 code; every later commit is 
 - `modules-removed`: `modules removed (billing, notifications, sso, apikeys): validate, generate, typecheck, unit tests, build and drift all pass`.
 - CI does **not** run `foundation:drift` against the v1.7.0 tag; that was seen locally only.
 
-The CI result for the final, documents-only head is in the pull request body.
+CI on the last documents-only head of the first session, `4517176`: `ci (off)` success, `modules-removed` success (read from the check-runs API at 07:43 UTC on 2026-12-07 by the second session, D-036). The result for the head that adds D-036 is in the pull request body.
 
 ### D-rows
 
-D-001 stack · D-002 port 9200, unverified against the port table · D-003 tag tree, no shared history · D-004 template taken from truckroll's objects · D-005 only `billing` removed · D-006 one branch, Phase 0 first · D-007 `CLONES.md` row in this copy · D-008 gate that could not run here · D-009 merge if green · D-010 to D-021 the PRD defaults awaiting Shane · D-022 days as strings · D-023 nothing derived is stored · D-024 append-only, as known · D-025 closed ordered reason sets · D-026 assist · D-027 examples machine-checked for arithmetic, script not committed · D-028 rules as JSON · D-029 kit layout · D-030 template documents kept · D-031 the Diagnostic is not called live · D-032 PR subscription · D-033 "known as of" is check-ins only · D-034 owner and sponsor are current facts · D-035 review fixes.
+D-001 stack · D-002 port 9200, unverified against the port table · D-003 tag tree, no shared history · D-004 template taken from truckroll's objects · D-005 only `billing` removed · D-006 one branch, Phase 0 first · D-007 `CLONES.md` row in this copy · D-008 gate that could not run here · D-009 merge if green · D-010 to D-021 the PRD defaults awaiting Shane · D-022 days as strings · D-023 nothing derived is stored · D-024 append-only, as known · D-025 closed ordered reason sets · D-026 assist · D-027 examples machine-checked for arithmetic, script not committed · D-028 rules as JSON · D-029 kit layout · D-030 template documents kept · D-031 the Diagnostic is not called live · D-032 PR subscription · D-033 "known as of" is check-ins only · D-034 owner and sponsor are current facts · D-035 review fixes · D-036 second firing finished the hand-off.
 
 ### Could not run here
 
