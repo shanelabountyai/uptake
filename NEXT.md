@@ -1,5 +1,20 @@
 # NEXT
 
+## ▶ 2026-12-07 (local, attended): Phase 3 decisions answered by Shane in session
+
+**Open item for the next session: Phase 3, following `docs/uptake/PHASE-3-PLAN.md`.** Start a new branch `phase-3` from `phase-2`, because PRs #1, #2 and #3 are still unmerged drafts. Open a draft PR with base `phase-2`. Model: Opus, because the actions run against the template's invariants.
+
+Shane took all 4 defaults. They are recorded as D-063 to D-066:
+- D-063: only a lead creates a use case.
+- D-064: a form accepts any past day.
+- D-065: a future roster or training date is refused. Write a `D-` row for each of its two new codes before building them.
+- D-066: a use case's page reads its history from audit events.
+
+### You:
+
+1. **You:** merge #1, then #2, then #3 when ready. Phase 3 does not wait on the merges.
+2. **You:** the template `CLONES.md` row and the Nightly scan list are still open.
+
 ## ▶ 2026-12-07 (local, attended, Claude Opus 5.5): Phase 2 built on branch `phase-2`, draft PR base `phase-1`. Stopped at the Phase 2 gate.
 
 **Open item for the next session:** none until Shane has reviewed Phase 2 and `docs/uptake/PHASE-3-PLAN.md` (4 Decisions). After that: Phase 3, by that plan. Model: Opus (actions against the template's invariants).
