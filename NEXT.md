@@ -1,5 +1,11 @@
 # NEXT
 
+## ▶ 2026-12-07, chat with Shane: decisions answered
+
+Shane answered all 17 Decisions for Shane (PRD 12, Phase 1 plan 5) in chat. Recorded as D-037 to D-039. **One change from the defaults:** D-039, so Phase 1 adds a CI step that fetches `v1.7.0` and runs `foundation:drift`. Phase 1 may start.
+
+You: nothing more to answer before Phase 1.
+
 ## ▶ 2026-12-07 (scheduled run, nobody watching): kickoff on branch `kickoff`, draft PR #1 (base `main`). Not merged by this run. Not deployed.
 
 **Open item for the next session:** none until Shane has reviewed. After that: Phase 1, by `docs/uptake/PHASE-1-PLAN.md`. Do not start it before the review.
