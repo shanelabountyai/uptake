@@ -68,6 +68,8 @@ export function portfolioRollup(evaluated: readonly Evaluated[], taxonomy: Block
       r.stuck_untagged_ids.push(u.id);
     }
   }
+  r.stuck_ids.sort(); // ids sorted, so the order of the use cases given changes nothing (AC-4)
+  r.stuck_untagged_ids.sort();
   r.stuck_by_type_ranked = [...ids].sort((a, b) => r.stuck_by_type[b]! - r.stuck_by_type[a]!); // stable: ties keep taxonomy order
   return r;
 }

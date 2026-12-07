@@ -33,11 +33,15 @@ export type Rules = ReturnType<typeof loadRules>;
 export const loadCases = (file: string): Case[] => json(`fixtures/golden/${file}.json`);
 
 /** The one rewrite of an input (fixtures/README.md): a roster item with `count` is that many entries, ids r1, r2, … */
-export function expand(h: History & { roster: (RosterEntry | (Omit<RosterEntry, 'id'> & { count: number }))[] }): History {
+export function expand(h: Omit<History, 'roster'> & { roster: (RosterEntry | (Omit<RosterEntry, 'id'> & { count: number }))[] }): History {
   const roster: RosterEntry[] = [];
   for (const item of h.roster) {
-    const { count, ...entry } = 'count' in item ? item : { ...item, count: 1 };
-    for (let k = 0; k < count; k++) roster.push({ ...entry, id: 'id' in entry && entry.id ? entry.id : `r${roster.length + 1}` });
+    if (!('count' in item)) {
+      roster.push(item);
+      continue;
+    }
+    const { count, ...entry } = item;
+    for (let k = 0; k < count; k++) roster.push({ ...entry, id: `r${roster.length + 1}` });
   }
   return { ...h, roster };
 }
