@@ -1,5 +1,49 @@
 # NEXT
 
+## ▶ 2026-12-07 (local, attended, Claude Opus 5.5): Phase 2 built on branch `phase-2`, draft PR base `phase-1`. Stopped at the Phase 2 gate.
+
+**Open item for the next session:** none until Shane has reviewed Phase 2 and `docs/uptake/PHASE-3-PLAN.md` (4 Decisions). After that: Phase 3, by that plan. Model: Opus (actions against the template's invariants).
+
+### Built
+
+- `prisma/schema/uptake.prisma`: `UseCase` (with the D-049 `stage` cache), `StageChange`, `RosterEntry`, `CheckIn`, `Blocker`. Back-relations in `core.prisma` end `// app`. No column for a flag, reason, rate or due date.
+- Migrations `20261207000000_uptake_init` (tables, `CHECK` on stages and `activeCount`, append-only triggers that let only the workspace's own cascade delete, D-057) and `20261207000001_rls_policies_uptake` (from `npm run rls:policies`, 23 tables).
+- `src/lib/uptake-server/`: `days.ts` (the DATE ↔ `YYYY-MM-DD` boundary, `dayIn` with built-in `Intl`), `rules.ts` (rules parsed once at load, calendar zone validated), `history.ts` (`loadHistory`), `services.ts` (`createUseCase`, `changeStage`, `recordCheckIn`, `openBlocker`, `resolveBlocker`, `addToRoster`, `removeFromRoster`, `recordTraining`, `nameOwner`, `nameSponsor`: row lock, engine check, insert, one audit event, one transaction).
+- `src/lib/uptake/roster.ts` (pure; codes D-055). `rules/uptake/calendar.json` (`America/Chicago`, illustrative; D-059).
+- Harness rows in `tests/fixtures/app.ts`, 5 export entries in `src/app/export-hooks.ts`.
+- `scripts/uptake-check-blockers.ts` (`npm run uptake:check-blockers`).
+- `tests/uptake-db/` (6 files, 34 tests): structure (AC-7), golden through the database (AC-8: 47 cases with a history plus the pooled cases built on them, all 4 files match), append-only (AC-9), services (D-049 cache equals replay after each of 11 writes; AC-11; audit; row-fact authorization; D-051), day columns in 4 process zones, rules at start.
+- `docs/uptake/PHASE-3-PLAN.md`.
+
+### Decided (D-054 to D-061)
+
+D-054 schema details (member ids without FK; self-references NO ACTION; billing's leftover tables not dropped) · D-055 roster codes · D-056 `ALREADY_RESOLVED`, resolve checks dates only · D-057 append-only exception for workspace deletion · D-058 who may write; row lock instead of a retry; no action yet, so INV-01 to INV-04 meet uptake in Phase 3 · D-059 `calendar.json` · D-060 audit action names · D-061 local `.env.test`, `tests/uptake-db/`, `test:uptake` scoped to `tests/uptake/`.
+
+### Gate, as printed (local, macOS, local Postgres `uptake_test`)
+
+| Exit criterion | Command | Result |
+|---|---|---|
+| 1, 2, 3, 5 | `TZ=America/Chicago npx dotenv -e .env.test -- vitest run tests/uptake-db` | `Tests 34 passed (34)` |
+| 4, 7 | `TZ=America/Chicago npm test` | `Test Files 55 passed (55)`, `Tests 1776 passed \| 25 skipped (1801)`, exit 0 (first run killed at INV-32: the check script imported the system client; rewritten through `withOrg`, then this run) |
+| 4 | `npm run foundation:drift` | `foundation:drift: clean against v1.7.0 (modules removed: billing)` |
+| 6 | `npm run uptake:eval` | `uptake:eval: 63/63 golden cases pass` |
+| 6 | `npm run test:uptake` | `Test Files 6 passed (6)`, `Tests 1357 passed (1357)` |
+| 6 | `npm run uptake:lint` | `uptake:lint: 12 files, 0 problems` |
+| 6 | `npm run fixtures:check` | `fixtures:check: 6 files, 0 problems` |
+| 7 | `npm run lint` | exit 0, `✖ 1 problem (0 errors, 1 warning)` (the same template-shaped `src/app/org-hooks.ts` warning) |
+| 7 | `npm run typecheck` | exit 0 |
+| 7 | `npm run build:test` | exit 0 |
+| 7 | `npm run foundation:check-modules` | `modules removed (billing, notifications, sso, apikeys): validate, generate, typecheck, unit tests, build and drift all pass` |
+| — | `npm run uptake:check-blockers` (against `uptake_test`) | `0 unknown type(s)` |
+
+Not run: `npm run test:e2e` (Phase 2 changes no page). The RLS enforce leg (CI skips it too; `RLS_ENFORCE` unset). CI result: see the pull request.
+
+### You:
+
+1. **You:** review the Phase 2 pull request and `docs/uptake/PHASE-3-PLAN.md`; answer its 4 decisions (defaults: lead-only create; any past day; refuse future roster and training dates; history from audit events).
+2. **You:** merge #1, then #2, then this one (each retargets when its base branch is deleted).
+3. **You:** the template `CLONES.md` row and the Nightly scan list are still open.
+
 ## ▶ 2026-12-07 (local, attended): Phase 2 decisions answered by Shane in session
 
 **Open item for the next session: Phase 2, by `docs/uptake/PHASE-2-PLAN.md`**, on a new branch from `phase-1` (or from `main` once #1 and #2 are merged). Model: Opus (schema, RLS, audit).
