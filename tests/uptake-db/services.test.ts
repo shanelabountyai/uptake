@@ -23,7 +23,10 @@ import {
   type Actor,
   type Result,
 } from '@/lib/uptake-server/services';
+import { removeMember } from '@/core/tenancy/orgs';
+import { onMembershipEnded } from '@/app/org-hooks';
 import { resetAuthTables } from '../helpers/auth';
+import { actAs } from '../helpers/org';
 import { addMember, makeOrg } from '../helpers/org';
 
 const addDays = (day: string, n: number) => fromDate(new Date(toDate(day).getTime() + n * 86_400_000));
@@ -223,5 +226,18 @@ describe('row-fact authorization (PRD §12)', () => {
     const { uc } = await readyUseCase();
     await expect(changeStage(otherOrgLead, uc, { to: 'retired', effectiveOn: today(), note: 'x' })).rejects.toThrow('notFound');
     await expect(nameOwner(lead, uc, otherOrgLead.userId)).rejects.toThrow('notFound');
+  });
+});
+
+describe('D-062 a departed owner or sponsor is no longer named', () => {
+  it('removing the member clears them, audits it, and the stage check then refuses OWNER_REQUIRED', async () => {
+    const { uc } = await readyUseCase();
+    const admin = await actAs(lead.userId, 'quillfeather');
+    await removeMember(admin, owner.userId, onMembershipEnded);
+    await removeMember(admin, sponsor.userId, onMembershipEnded);
+    const row = await db.useCase.findUniqueOrThrow({ where: { id: uc } });
+    expect([row.businessOwnerId, row.sponsorId]).toEqual([null, null]);
+    expect((await audits()).filter((e) => e.action.endsWith('_cleared')).map((e) => e.action)).toEqual(['usecase.owner_cleared', 'usecase.sponsor_cleared']);
+    expect(await changeStage(lead, uc, { to: 'pilot', effectiveOn: today(), note: '' })).toEqual({ ok: false, codes: ['OWNER_REQUIRED', 'SPONSOR_REQUIRED'] });
   });
 });

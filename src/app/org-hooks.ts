@@ -1,6 +1,7 @@
 import { endCredentialsOf } from '@/modules/apikeys/keys'; // apikeys
 import type { ListedOrg } from '@/core/tenancy/listed';
 import type { MembershipEnded, RoleChanged } from '@/core/tenancy/orgs';
+import { endUptakeRoles } from '@/lib/uptake-server/services';
 
 // Clone-owned, like cron-jobs.ts: what must happen before an org is deleted. Throwing stops the
 // deletion. Removing the billing module deletes the lines marked `// billing`.
@@ -23,6 +24,7 @@ export async function filterListedOrgs(_userId: string, orgs: readonly ListedOrg
 // stops the removal.
 export const onMembershipEnded: MembershipEnded = async (tx, orgId, userId) => {
   await endCredentialsOf(tx, orgId, userId, null); // apikeys
+  await endUptakeRoles(tx, orgId, userId); // uptake: a departed owner or sponsor is no longer named (D-062)
 };
 
 // Clone-owned (v1.7.0): what follows a role change, in the same transaction (audit A-08). The template ends the API keys and

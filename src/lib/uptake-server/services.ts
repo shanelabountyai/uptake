@@ -211,3 +211,20 @@ function namePerson(field: 'businessOwnerId' | 'sponsorId', action: string) {
 
 export const nameOwner = namePerson('businessOwnerId', 'usecase.owner_named');
 export const nameSponsor = namePerson('sponsorId', 'usecase.sponsor_named');
+
+/**
+ * D-062: when a membership ends (removed, left, account deleted), the person stops being owner or sponsor of any use
+ * case, in the template's transaction (org-hooks.ts onMembershipEnded). Without this a departed owner's id would still
+ * read as "owner named". One audit event per use case and role; the template audits the removal itself.
+ */
+export async function endUptakeRoles(tx: Tx, orgId: string, userId: string) {
+  for (const [field, action] of [
+    ['businessOwnerId', 'usecase.owner_cleared'],
+    ['sponsorId', 'usecase.sponsor_cleared'],
+  ] as const) {
+    const held = await tx.useCase.findMany({ where: { orgId, [field]: userId }, select: { id: true } });
+    if (!held.length) continue;
+    await tx.useCase.updateMany({ where: { orgId, [field]: userId }, data: { [field]: null } });
+    for (const { id } of held) await audit({ orgId, userId: null }, action, target(id, { useCaseId: id, userId, reason: 'membership_ended' }), tx);
+  }
+}
