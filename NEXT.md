@@ -1,5 +1,30 @@
 # NEXT
 
+## ▶ 2026-12-07 (local, attended): Phase 4 closed
+
+**No open build item.** Phase 4 is closed, and so is the project's definition of done (DEMO.md, exec brief, Ledger drafts #191 and #192, cost review D-086). What remains is listed under "You:" below.
+
+### Decided
+
+- D-087: Shane ran the 4.3 hand check (keyboard only through the four persona paths, then VoiceOver on a use-case page) and **found nothing**. Nothing was fixed. This is his report, not an automated test.
+
+### Gate, as printed (local, macOS)
+
+| Command | Result |
+|---|---|
+| `npm run uptake:eval` | `uptake:eval: 63/63 golden cases pass` |
+| `npm run test:uptake` | `Tests 1357 passed (1357)` |
+| `npm run uptake:lint` | `uptake:lint: 12 files, 0 problems` |
+| `npm run fixtures:check` | `fixtures:check: 6 files, 0 problems` |
+| `npm run foundation:drift` | `foundation:drift: clean against v1.7.0 (modules removed: billing)` |
+
+`npm test` and `test:e2e` were not re-run: no code has changed since the last full run (`1797 passed | 26 skipped`, `19 passed`, both below).
+
+### You:
+
+1. **You:** read posts #191 and #192 aloud in the Ledger before they go out.
+2. **You:** merge #1 to #5 in order. The template `CLONES.md` row and the Nightly scan list are still open.
+
 ## ▶ 2026-12-07 (local, attended): Phase 4.4 closeout done except the 4.3 hand check
 
 **Open item for the next session: the Phase 4 gate, once Shane reports the 4.3 accessibility hand check.** Write down what he found (and fix anything it turns up), then re-gate and close Phase 4.
