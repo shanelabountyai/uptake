@@ -5,6 +5,7 @@ import { db } from '@/core/db'; // importing it is what refuses a cloud database
 import { asSystem } from '@/core/db/rls';
 import { env } from '@/core/env';
 import type { Role } from '@/generated/prisma/enums';
+import { seedQuillfeather } from './uptake-seed';
 
 // Demo data (spec §7, D-8): two orgs, an owner, admin and member in each. Only this script sets `isDemo`,
 // and the cloud guard in `@/core/db` refuses a non-local database unless ALLOW_CLOUD_DB=1.
@@ -19,7 +20,8 @@ const ORGS = [
 const ROLES: Role[] = ['owner', 'admin', 'member'];
 
 // Cross-org (cross-org.ts): writes several orgs, so it runs as the system role.
-export const seedDemo = () => asSystem((sys) => seedWith(sys));
+// uptake (D-079): Quillfeather Supply is seeded after the template's orgs, through uptake's services (scripts/uptake-seed.ts).
+export const seedDemo = async () => [...(await asSystem((sys) => seedWith(sys))), ...(await seedQuillfeather())];
 
 async function seedWith(db: Parameters<Parameters<typeof asSystem>[0]>[0]) {
   const printed: string[] = [];
