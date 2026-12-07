@@ -36,7 +36,7 @@ D-054 schema details (member ids without FK; self-references NO ACTION; billing'
 | 7 | `npm run foundation:check-modules` | `modules removed (billing, notifications, sso, apikeys): validate, generate, typecheck, unit tests, build and drift all pass` |
 | — | `npm run uptake:check-blockers` (against `uptake_test`) | `0 unknown type(s)` |
 
-Not run: `npm run test:e2e` (Phase 2 changes no page). The RLS enforce leg (CI skips it too; `RLS_ENFORCE` unset). CI result: see the pull request.
+Not run: `npm run test:e2e` (Phase 2 changes no page). The RLS enforce leg (CI skips it too; `RLS_ENFORCE` unset). CI on PR #3, run 47842082572: **all 3 jobs pass** (`uptake`, `ci (off)`, `modules-removed`).
 
 ### You:
 
