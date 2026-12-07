@@ -1,5 +1,64 @@
 # NEXT
 
+## ▶ 2026-12-07 (local, attended, Claude Opus 5.5): Phase 4.1, 4.2 and the DEMO.md part of 4.4 built on branch `phase-4`, draft PR base `phase-3`
+
+**Open item for the next session: the rest of Phase 4.4 (closeout), then the Phase 4 gate.** In order:
+1. **The cost review.** Expected answer: nothing bills, because nothing is deployed and no model is called. Measure it, don't assume it: check that no Vercel project and no Neon project named `uptake` exists, check `.github/workflows` for a `schedule`, and confirm `vercel.json` has an `ignoreCommand`. Record keep / slow / off with restore notes as a `D-` row.
+2. **The exec brief** `uptake in Brief`, using the `exec-brief` skill, matched to the sibling briefs. Scope honesty goes near the top.
+3. **LinkedIn drafts** in the Ledger (`https://claude.ai/artifact/Ai5xKScgT2sWtqXRQ1ZA8i`), tagged uptake. Mine the defects first: D-082 (a click before hydration dropped the write without a word), D-083 (a Playwright pattern that matched the repo's own folder name, so the "uptake" project ran every spec), D-076 (a refusal wiped the person's note).
+4. Record every artifact URL in `docs/RELEASE_NOTES.md` (create it), then re-gate and hand off.
+
+Model: **Sonnet** for the documents. Nothing in what's left touches the engines or the services.
+
+### Built
+
+- `scripts/uptake-seed.ts`: Quillfeather Supply. Five invented demo accounts (Priya lead, Marcus and Hollis owners, Dana sponsor, Tomasz participant) on `quillfeather.example.com`. Eight use cases, written only through the Phase 2 services, each fact on its own day (the clock moves per write, D-081). A re-run deletes and rebuilds the org. `npm run seed:demo` calls it from its command-line entry (D-084).
+- `tests/uptake-db/ac18-seed.test.ts` (**AC-18**, 3 tests): exact counts of stages, stall reasons, adoption statuses, open blocker types, stuck, stuck untagged and pooled, as of two different days; and a re-run replaces rather than adds.
+- The org home (`src/app/o/[org]/page.tsx`) is the README scope block word for word, then links (AC-18, D-083).
+- e2e: `lead`, `owner`, `sponsor`, `participant` specs, plus shared `helpers.ts`. The seed runs once as `uptake-seed`, and each spec acts on its own use case.
+- `docs/DEMO.md`: accounts, the seeded use cases, 7 stops, concessions, troubleshooting. **Both commands were run once:** `npm run seed:demo:test` gave exit 0 and printed the 5 Quillfeather accounts; with `DEMO_MODE=1 npm run dev:test`, `/demo` answered 200 and listed all 5. The stops were not clicked through by hand. The e2e specs cover stops 1, 2 and 4 to 6.
+- README status: phases, and only numbers a command printed, each with its command.
+
+### Decided (D-081 to D-085)
+
+D-081: the seed design. It writes on each fact's own day, a re-run replaces the workspace, and the audit timestamps show the seed's run day. D-082: **defect fixed.** `UptakeForm` had no `action`, so a submit before hydration was a plain GET and the write vanished; it now posts to the server action. D-083: the org home, and **the Playwright patterns were matching the repo folder name**, so Phase 3's "uptake" project ran every spec. D-084: Quillfeather is seeded from the command, not from `seedDemo()`, because INV-27 counts that function's users. D-085: each seeding spec is its own chained Playwright project (the template's `Org_slug_key` race).
+
+**Template-owned file touched:** `src/core/db/cross-org.ts` gained one clone entry ending `// app` (the file's own "clone entries below" slot). `foundation:drift` is clean.
+
+### Found along the way
+
+- Three failures on the way to green, each fixed at its cause: INV-27 (user count, D-084), INV-32 (the system client outside the allowlist; the seed now uses `asSystem` and is listed), and the `Org_slug_key` race (D-085).
+- **For the template:** its seed's `Org` upsert is still not safe to run concurrently (D-077, D-085).
+
+### Gate, as printed (local, macOS, local Postgres `uptake_test`)
+
+| Exit criterion | Command | Result |
+|---|---|---|
+| 1 | `vitest run tests/uptake-db/ac18-seed.test.ts` (with INV-27 and INV-29 to 33) | `Tests 13 passed \| 26 skipped (39)` |
+| 2 | `TZ=America/Chicago npm run test:e2e` (production build) | `19 passed (33.2s)`, exit 0 (13 template + 1 seed + 5 uptake). The first full sweep had 1 failure (`Org_slug_key`, D-085) and was stopped |
+| 3 | `TZ=America/Chicago npm test` | `Test Files 57 passed (57)`, `Tests 1797 passed \| 26 skipped (1823)`, exit 0. Two earlier sweeps were stopped at their first failure: INV-27, then INV-32 |
+| 3 | `npm run uptake:eval` | `uptake:eval: 63/63 golden cases pass` |
+| 3 | `npm run test:uptake` | `Tests 1357 passed (1357)` |
+| 3 | `npm run uptake:lint` | `uptake:lint: 12 files, 0 problems` |
+| 3 | `npm run fixtures:check` | `fixtures:check: 6 files, 0 problems` |
+| 3 | `npm run foundation:drift` | `foundation:drift: clean against v1.7.0 (modules removed: billing)` |
+| 3 | `npm run foundation:check-modules` | `modules removed (billing, notifications, sso, apikeys): validate, generate, typecheck, unit tests, build and drift all pass` |
+| — | `npm run lint` | `✖ 1 problem (0 errors, 1 warning)`, the same template-shaped `org-hooks.ts` warning |
+| — | `npm run typecheck` | exit 0 |
+
+CI on the Phase 4 PR: not yet seen at hand-off.
+
+### Not done
+
+- **4.3, the accessibility hand check:** keyboard only through each persona path, then a screen reader pass on a use-case page. Only the automated pass (`a11y()` in every persona spec) ran.
+
+### You:
+
+1. **You:** the 4.3 hand check. Keyboard only through the four persona paths in `docs/DEMO.md`, then VoiceOver on a use-case page. Tell the next session what you find and it will write it down.
+2. **You:** before any live demo, run `npm run seed:demo:test` once and do not run the tests afterwards. A re-run rebuilds Quillfeather (D-081).
+3. **You:** merge #1 to #4, then the Phase 4 PR. The template `CLONES.md` row and the Nightly scan list are still open.
+
+
 ## ▶ 2026-12-07 (local, attended): Phase 4 decisions answered by Shane in session
 
 **Open item for the next session: Phase 4, following `docs/uptake/PHASE-4-PLAN.md`.** Start a new branch `phase-4` from `phase-3` (PRs #1 to #4 are still unmerged drafts) and open a draft PR with base `phase-3`. Model: **Sonnet** (Shane's pick); switch to Opus only if the seed forces a service change.
