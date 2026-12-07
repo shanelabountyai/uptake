@@ -7,7 +7,8 @@
 import { pathToFileURL } from 'node:url';
 import { advanceClock, now } from '@/core/clock';
 import { sealSecret } from '@/core/auth/secret-box';
-import { dbSystem as db } from '@/core/db/system';
+import { db } from '@/core/db'; // importing it is what refuses a cloud database (INV-18, INV-27)
+import { asSystem } from '@/core/db/rls';
 import type { Role } from '@/generated/prisma/enums';
 import type { Day } from '@/lib/uptake/days';
 import type { Stage } from '@/lib/uptake/history';
@@ -43,16 +44,21 @@ export async function seedQuillfeather(opts: { slug?: string; name?: string; tod
   // Noon in the rules' zone is the same calendar day there (America/Chicago: 18:00Z is 12:00 or 13:00).
   const at = (n: number) => advanceClock(Date.parse(`${d(n)}T18:00:00Z`) - Date.now());
 
-  await db.org.deleteMany({ where: { slug } });
-  const org = await db.org.create({ data: { slug, name: opts.name ?? QUILLFEATHER.name } });
-  const id = {} as Record<Key, string>;
-  for (const p of PEOPLE) {
-    const mfa = p.role !== 'member'; // owners and admins are TOTP-enrolled, as the template's guard requires
-    const data = { isDemo: true, name: p.name, ...(mfa && { totpSecretSealed: sealSecret(TOTP, 'totp'), totpEnrolledAt: now(), totpLastStep: null }) };
-    const u = await db.user.upsert({ where: { email: emailOf(p.key) }, create: { email: emailOf(p.key), ...data }, update: data });
-    await db.membership.create({ data: { orgId: org.id, userId: u.id, role: p.role as Role } });
-    id[p.key] = u.id;
-  }
+  // Cross-org (cross-org.ts): the org and its demo users are written as the system role; everything inside the org
+  // goes through the services below.
+  const { org, id } = await asSystem(async (sys) => {
+    await sys.org.deleteMany({ where: { slug } });
+    const org = await sys.org.create({ data: { slug, name: opts.name ?? QUILLFEATHER.name } });
+    const id = {} as Record<Key, string>;
+    for (const p of PEOPLE) {
+      const mfa = p.role !== 'member'; // owners and admins are TOTP-enrolled, as the template's guard requires
+      const data = { isDemo: true, name: p.name, ...(mfa && { totpSecretSealed: sealSecret(TOTP, 'totp'), totpEnrolledAt: now(), totpLastStep: null }) };
+      const u = await sys.user.upsert({ where: { email: emailOf(p.key) }, create: { email: emailOf(p.key), ...data }, update: data });
+      await sys.membership.create({ data: { orgId: org.id, userId: u.id, role: p.role as Role } });
+      id[p.key] = u.id;
+    }
+    return { org, id };
+  });
   const as = (k: Key): s.Actor => ({ orgId: org.id, userId: id[k], role: PEOPLE.find((p) => p.key === k)!.role as Role });
   const [lead, marcus, hollis] = [as('priya'), as('marcus'), as('hollis')];
 

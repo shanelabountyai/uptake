@@ -20,8 +20,7 @@ const ORGS = [
 const ROLES: Role[] = ['owner', 'admin', 'member'];
 
 // Cross-org (cross-org.ts): writes several orgs, so it runs as the system role.
-// uptake (D-079): Quillfeather Supply is seeded after the template's orgs, through uptake's services (scripts/uptake-seed.ts).
-export const seedDemo = async () => [...(await asSystem((sys) => seedWith(sys))), ...(await seedQuillfeather())];
+export const seedDemo = () => asSystem((sys) => seedWith(sys));
 
 async function seedWith(db: Parameters<Parameters<typeof asSystem>[0]>[0]) {
   const printed: string[] = [];
@@ -85,7 +84,8 @@ async function seedSso(db: Parameters<Parameters<typeof asSystem>[0]>[0]): Promi
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const lines = await seedDemo();
+  // uptake (D-079, D-084): the command also seeds Quillfeather Supply; seedDemo() stays the template's (INV-27 counts its users).
+  const lines = [...(await seedDemo()), ...(await seedQuillfeather())];
   console.log(`Seeded demo accounts. Sign in at /demo (DEMO_MODE=1):\n  ${lines.join('\n  ')}`);
   console.log(`TOTP secret for the (TOTP) accounts, for an authenticator app: ${DEMO_TOTP_SECRET}`);
   await db.$disconnect();
