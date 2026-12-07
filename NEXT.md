@@ -34,7 +34,9 @@ D-040 branch and PR base `kickoff` · D-041 fixture format (partial compare, ros
 | 7 | `npm run build` | first run exit 1: `Invalid environment: DATABASE_URL, AUTH_SECRET, APP_URL` (no `.env.local` on this machine). Re-run with CI's public values inline: exit 0 |
 | 7 | `npm run foundation:check-modules` | `modules removed (billing, notifications, sso, apikeys): validate, generate, typecheck, unit tests, build and drift all pass` |
 
-Not run locally: `npm run test:e2e` (Phase 1 changes no page; another project's e2e sweep was running on this machine). CI runs Playwright.
+Not run locally: `npm run test:e2e` (Phase 1 changes no page; another project's e2e sweep was running on this machine).
+
+CI on PR #2, run 47837696931, **all 3 jobs pass**: `uptake` (drift clean against v1.7.0 fetched in CI; lint 0 problems; eval 63/63; fixtures 0 problems), `ci (off)` (vitest 49 files passed; Playwright `13 passed`), `modules-removed` pass.
 
 ### You:
 
