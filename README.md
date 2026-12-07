@@ -6,7 +6,17 @@
 
 > **Scope and honesty.** uptake is a learning and portfolio project by Lab Intelligence (Shane LaBounty). **It is not deployed, and no organisation has used it.** All data is synthetic: invented people and companies, `example.com` addresses. Every usage count is typed in by a person; nothing is scraped, read from a tool's logs or measured by uptake. The adoption measure and the stall flag are integer arithmetic on what people entered, under limits held as data. They do not show that a tool is used well, that a use case is worth its cost, or why a pilot stalled. Every limit, threshold and example value is illustrative: none is a benchmark, an industry figure or a recommendation. Any AI assist runs behind a fake model with a template fallback: this repository holds no API key and makes no model call. uptake shares no code and no data with Lab Intelligence's Stalled-Pilot Diagnostic.
 
-**Status (2026-12-07):** specified, and Phase 0 (this clone setup) done. No uptake product code exists yet. Spec: `docs/uptake/PRD.md`. Decisions: `docs/uptake/DECISIONS.md` (outranks the PRD). Plan: `docs/uptake/IMPLEMENTATION_PLAN.md`. Rules for Claude sessions: `CLAUDE.md`. Session state: `NEXT.md`.
+**Status (2026-12-07):** Phases 0 to 3 built; Phase 4 (demo seed, persona e2e, closeout) in progress. Not deployed. Spec: `docs/uptake/PRD.md`. Decisions: `docs/uptake/DECISIONS.md` (outranks the PRD). Plan: `docs/uptake/IMPLEMENTATION_PLAN.md`. Demo script: `docs/DEMO.md`. Rules for Claude sessions: `CLAUDE.md`. Session state: `NEXT.md`.
+
+What the checks printed on 2026-12-07, each with its command (counts of test cases, not claims about adoption):
+
+| Command | Printed |
+|---|---|
+| `npm run uptake:eval` | `uptake:eval: 63/63 golden cases pass` |
+| `npm run test:uptake` | `Tests  1357 passed (1357)` |
+| `TZ=America/Chicago npm test` | `Test Files  57 passed (57)`, `Tests  1797 passed \| 26 skipped (1823)` |
+
+The demo workspace, Quillfeather Supply, is invented. Its size is what the seed writes, not a claim about any organisation: 8 use cases (their stages are counted by `tests/uptake-db/ac18-seed.test.ts`) and 5 demo accounts (listed by `npm run seed:demo`).
 
 Everything below this line is the saas-foundation template's own README, kept as copied (billing was removed in Phase 0, D-005).
 
