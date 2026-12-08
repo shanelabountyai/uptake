@@ -7,10 +7,12 @@ import { DataTable } from '@/app/o/[org]/use-cases/table';
 import { STAGES } from '@/lib/uptake/history';
 import { assistBlockerType, assistSummary } from '@/lib/uptake-server/assist';
 import { loadHistory } from '@/lib/uptake-server/history';
-import { memberNames, rate, viewOf } from '@/lib/uptake-server/read';
+import { memberNames, viewOf } from '@/lib/uptake-server/read';
 import { rules } from '@/lib/uptake-server/rules';
 import { today } from '@/lib/uptake-server/services';
 import { dayIn, fromDate, fromDateOrNull } from '@/lib/uptake-server/days';
+import { STAGE_LABEL } from '@/lib/uptake-server/messages';
+import { Adoption, Rate, StallStatus } from '../status';
 import * as act from '../actions';
 
 export const metadata = { title: 'Use case' };
@@ -50,16 +52,17 @@ export default async function UseCasePage({ params, searchParams }: { params: Pr
     <main>
       <p><Link href={`/o/${ctx.slug}/use-cases`}>All use cases</Link></p>
       <h1>{uc.name}</h1>
+      {!canWrite && <p className="notice">Read only: only this use case&apos;s owner or a lead can change it.</p>}
       {uc.description && <p>{uc.description}</p>}
       <dl>
-        <dt>Stage</dt><dd>{v.stage}</dd>
-        <dt>Stall rule</dt><dd>{v.stall?.flagged ? `Flagged: ${v.stall.reasons.join(', ')}` : 'Not flagged'}{v.stuck ? ' (stuck)' : ''}</dd>
-        <dt>Adoption</dt><dd>{rate(v.adoption.adoption_bps)} ({v.adoption.status}{v.adoption.active !== null ? `, ${v.adoption.active} of ${v.adoption.intended} reported active` : ''}{v.adoption.capped ? ', capped at the roster' : ''})</dd>
-        <dt>Training</dt><dd>{rate(v.adoption.training_bps)} ({v.adoption.trained} of {v.adoption.intended} on the roster)</dd>
+        <dt>Stage</dt><dd>{STAGE_LABEL[v.stage]}</dd>
+        <dt>Stall rule</dt><dd><StallStatus view={v} /></dd>
+        <dt>Adoption</dt><dd><Adoption adoption={v.adoption} />{v.adoption.active !== null ? ` (${v.adoption.active} of ${v.adoption.intended} reported active${v.adoption.capped ? ', capped at the roster' : ''})` : ''}</dd>
+        <dt>Training</dt><dd><Rate bps={v.adoption.training_bps} /> ({v.adoption.trained} of {v.adoption.intended} on the roster)</dd>
       </dl>
       <p>Adoption is a reported count over a hand-kept roster, as of {asOf}. It says nothing about depth or quality of use.</p>
-      {!canWrite && <p>Read only: only this use case&apos;s owner or a lead can change it.</p>}
 
+      <section>
       <h2>People</h2>
       <dl>
         <dt>Business owner</dt><dd>{names.name(uc.businessOwnerId)}</dd>
@@ -76,23 +79,28 @@ export default async function UseCasePage({ params, searchParams }: { params: Pr
         </ActionForm>
       ))}
 
-      <h2>Stage</h2>
+      </section>
+
       {canWrite && (
+        <section>
+        <h2>Stage</h2>
         <ActionForm action={bind(act.changeStage)}>
           {hidden}
-          <label>Move to <select name="to" defaultValue="">
+          <label>Move to <select name="to" defaultValue="" required>
             <option value="" disabled>Choose a stage</option>
-            {STAGES.map((s) => <option key={s} value={s}>{s}</option>)}
+            {STAGES.map((s) => <option key={s} value={s}>{STAGE_LABEL[s]}</option>)}
           </select></label>
           <label>Effective on <input name="effectiveOn" type="date" defaultValue={asOf} max={asOf} required /></label>
           <label>Note (the reason, when retiring or moving back) <textarea name="note" /></label>
           <Submit>Change stage</Submit>
         </ActionForm>
+        </section>
       )}
 
+      <section>
       <h2>Roster and training</h2>
       <p>Roster seats on this use case. A person on two use cases holds two seats.</p>
-      <DataTable caption="Roster seats">
+      <DataTable caption="Roster seats" empty={uc.roster.length === 0 && 'Nobody is on the roster yet.'}>
         <thead><tr><th scope="col">Person</th><th scope="col">Added</th><th scope="col">Removed</th><th scope="col">Trained</th>{canWrite && <th scope="col">Change</th>}</tr></thead>
         <tbody>
           {uc.roster.map((r) => (
@@ -141,7 +149,11 @@ export default async function UseCasePage({ params, searchParams }: { params: Pr
         </ActionForm>
       )}
 
+      </section>
+
+      <section>
       <h2>Check-ins</h2>
+      {canWrite && v.adoption.intended === 0 && <p>Add people to the roster first: a check-in counts how many of them used it.</p>}
       {canWrite && (
         <ActionForm action={bind(act.recordCheckIn)}>
           {hidden}
@@ -156,13 +168,13 @@ export default async function UseCasePage({ params, searchParams }: { params: Pr
           <Submit>Record check-in</Submit>
         </ActionForm>
       )}
-      <DataTable caption="Check-ins recorded">
+      <DataTable caption="Check-ins recorded" empty={checkIns.length === 0 && 'No check-ins yet.'}>
         <thead><tr><th scope="col">Period</th><th scope="col">Reported active</th><th scope="col">Note</th><th scope="col">Recorded</th><th scope="col">Status</th></tr></thead>
         <tbody>
           {checkIns.map((c) => (
             <tr key={c.id}>
               <th scope="row">{fromDate(c.periodStart)} to {fromDate(c.periodEnd)}</th>
-              <td>{c.activeCount}</td>
+              <td className="num">{c.activeCount}</td>
               <td>{c.note}</td>
               <td>{fromDate(c.recordedOn)}{c.byOwner ? ' by the owner' : ''}</td>
               <td>{supersededBy.has(c.id) ? 'Superseded by a correction' : c.supersedesId ? 'Correction' : 'Current'}</td>
@@ -170,10 +182,12 @@ export default async function UseCasePage({ params, searchParams }: { params: Pr
           ))}
         </tbody>
       </DataTable>
+      </section>
+
       <section aria-labelledby="summary-h">
-        <h3 id="summary-h">Summary of the notes (suggestion, from the {summary.source === 'fake' ? 'fake model' : 'template, no model'})</h3>
-        <p>{summary.value}</p>
-        {canWrite && (
+        <h2 id="summary-h">Summary of the notes (suggestion, from the {summary.source === 'fake' ? 'fake model' : 'template, no model'})</h2>
+        <p>{checkIns.length ? summary.value : 'No check-ins yet, so there is nothing to summarise.'}</p>
+        {canWrite && checkIns.length > 0 && (
           <ActionForm action={bind(act.decideSummary)}>
             {hidden}
             <Submit name="decision" value="accepted">Accept summary</Submit>{' '}
@@ -182,7 +196,9 @@ export default async function UseCasePage({ params, searchParams }: { params: Pr
         )}
       </section>
 
+      <section>
       <h2>Blockers</h2>
+      {uc.blockers.length === 0 && <p>No blockers recorded.</p>}
       <ul>
         {uc.blockers.map((b) => (
           <li key={b.id}>
@@ -244,16 +260,20 @@ export default async function UseCasePage({ params, searchParams }: { params: Pr
         </>
       )}
 
+      </section>
+
+      <section>
       <h2>History</h2>
       <ol>
         {events.map((e) => {
           const d = (e.data ?? {}) as Record<string, unknown>;
           const detail = ['from', 'to', 'effectiveOn', 'type', 'addedOn', 'removedOn', 'trainedOn', 'resolvedOn', 'kind', 'source']
-            .filter((k) => d[k] != null).map((k) => `${k} ${String(d[k])}`)
-            .concat(Array.isArray(d.codes) ? [`refused: ${d.codes.join(', ')}`] : []);
-          return <li key={String(e.id)}>{dayIn(rules.calendar.time_zone, e.at)} · {e.action} · {e.actorUserId ? names.name(e.actorUserId) : 'system'}{detail.length ? ` · ${detail.join(' · ')}` : ''}</li>;
+            .filter((k) => d[k] != null)
+            .map((k) => `${k} ${k === 'from' || k === 'to' ? STAGE_LABEL[d[k] as keyof typeof STAGE_LABEL] ?? String(d[k]) : k === 'type' ? typeLabel(String(d[k])) : String(d[k])}`);
+          return <li key={String(e.id)}>{dayIn(rules.calendar.time_zone, e.at)} · {e.action} · {e.actorUserId ? names.name(e.actorUserId) : 'system'}{detail.length ? ` · ${detail.join(' · ')}` : ''}{Array.isArray(d.codes) && <> · refused <small>{d.codes.join(', ')}</small></>}</li>;
         })}
       </ol>
+      </section>
     </main>
   );
 }

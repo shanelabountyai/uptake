@@ -18,11 +18,11 @@ test('owner: roster, check-in, stage, blocker', async ({ page }) => {
   await page.getByLabel(/How many of the people on the roster/).fill('1');
   await page.getByLabel('Note', { exact: true }).first().fill('Calla sent two follow-ups from the draft.');
   await page.getByRole('button', { name: 'Record check-in' }).click();
-  await expect(page.getByText('50.0% (OK, 1 of 2 reported active)')).toBeVisible();
+  await expect(page.getByText('50.0% · Fresh report OK (1 of 2 reported active)')).toBeVisible();
 
   await page.getByLabel('Move to').selectOption('pilot');
   await page.getByRole('button', { name: 'Change stage' }).click();
-  await expect(page.locator('dt:text-is("Stage") + dd')).toHaveText('pilot');
+  await expect(page.locator('dt:text-is("Stage") + dd')).toHaveText('Pilot');
 
   await page.getByRole('combobox', { name: 'Type', exact: true }).selectOption({ label: 'Process' });
   await page.getByLabel('Title').last().fill('Quotes go out from two systems');

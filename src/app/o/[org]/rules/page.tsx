@@ -1,6 +1,7 @@
 import { requireOrg } from '@/core/authz/guards';
 import { DataTable } from '@/app/o/[org]/use-cases/table';
 import { STAGES } from '@/lib/uptake/history';
+import { DASH_MEANING, STAGE_LABEL, STALL_LABEL, STATUS_LABEL } from '@/lib/uptake-server/messages';
 import { rules } from '@/lib/uptake-server/rules';
 
 export const metadata = { title: 'Rules' };
@@ -22,11 +23,18 @@ export default async function Rules({ params }: { params: Promise<{ org: string 
         <tbody>
           {STAGES.filter((s) => s in limits.stages).map((s) => {
             const l = limits.stages[s as keyof typeof limits.stages]!;
-            return <tr key={s}><th scope="row">{s}</th><td>{days(l.checkin_days)}</td><td>{days(l.stage_days)}</td></tr>;
+            return <tr key={s}><th scope="row">{STAGE_LABEL[s]}</th><td>{days(l.checkin_days)}</td><td>{days(l.stage_days)}</td></tr>;
           })}
         </tbody>
       </DataTable>
       <p>A check-in counts as fresh for adoption for {limits.freshness_days} days. A note may be up to {limits.note_max_chars} characters.</p>
+
+      <h2>What the words mean</h2>
+      <h3>Stall reasons</h3>
+      <dl>{Object.entries(STALL_LABEL).map(([code, words]) => <div key={code}><dt><small>{code}</small></dt><dd>{words}</dd></div>)}</dl>
+      <h3>Adoption statuses</h3>
+      <dl>{Object.entries(STATUS_LABEL).map(([code, words]) => <div key={code}><dt><small>{code}</small></dt><dd>{words}</dd></div>)}</dl>
+      <p>{DASH_MEANING}</p>
 
       <h2>Blocker types{tag(types.illustrative)}</h2>
       <dl>{types.types.map((t) => <div key={t.id}><dt>{t.label}</dt><dd>{t.description}</dd></div>)}</dl>

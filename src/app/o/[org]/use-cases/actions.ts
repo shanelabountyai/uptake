@@ -31,7 +31,7 @@ export const createUseCase = orgAction(null, z.object({ name: z.string().max(200
 
 export const changeStage = orgAction(
   null,
-  z.object({ useCaseId: ref('useCase'), to: z.enum(STAGES), effectiveOn: day, note: z.string().max(4000).default('') }),
+  z.object({ useCaseId: ref('useCase'), to: z.enum(STAGES, { error: 'Choose a stage.' }), effectiveOn: day, note: z.string().max(4000).default('') }),
   async (ctx, { useCaseId, ...req }) => done(ctx, useCaseId, await svc.changeStage(actor(ctx), useCaseId, req), 'Stage changed.'),
 );
 

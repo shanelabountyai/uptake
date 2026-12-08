@@ -8,6 +8,7 @@ import { formatBps } from '@/lib/uptake/int';
 import { isStuck, portfolioRollup, type Rollup } from '@/lib/uptake/rollup';
 import { evaluateStall, type StallResult } from '@/lib/uptake/stall';
 import { loadAll } from './history';
+import { ROLLUP_LABEL } from './messages';
 import { rules } from './rules';
 
 export type UseCaseView = {
@@ -58,9 +59,9 @@ export async function portfolio(tx: Tx, orgId: string, asOf: Day): Promise<Portf
 /** AC-13: the counts that must never be hidden, each shown whenever it is above zero. */
 export function callouts(p: Pick<Portfolio, 'rollup' | 'pooled'>): { key: 'stuck_untagged' | 'unreported' | 'no_roster'; count: number; text: string }[] {
   const all = [
-    { key: 'stuck_untagged' as const, count: p.rollup.stuck_untagged, text: 'stuck with no open blocker: nobody has written down why' },
-    { key: 'unreported' as const, count: p.pooled.unreported, text: 'with no fresh check-in, so not in the pooled number' },
-    { key: 'no_roster' as const, count: p.pooled.no_roster, text: 'with nobody on the roster, so no rate at all' },
+    { key: 'stuck_untagged' as const, count: p.rollup.stuck_untagged, text: ROLLUP_LABEL.stuck_untagged },
+    { key: 'unreported' as const, count: p.pooled.unreported, text: ROLLUP_LABEL.unreported },
+    { key: 'no_roster' as const, count: p.pooled.no_roster, text: ROLLUP_LABEL.no_roster },
   ];
   return all.filter((c) => c.count > 0);
 }

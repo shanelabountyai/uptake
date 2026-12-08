@@ -4,6 +4,8 @@ import { DataTable } from '@/app/o/[org]/use-cases/table';
 import { withOrg } from '@/core/db/rls';
 import { STAGES } from '@/lib/uptake/history';
 import { callouts, memberNames, portfolio, rate } from '@/lib/uptake-server/read';
+import { DASH_MEANING, STAGE_LABEL } from '@/lib/uptake-server/messages';
+import { Rate, StallStatus } from '@/app/o/[org]/use-cases/status';
 import { rules } from '@/lib/uptake-server/rules';
 import { today } from '@/lib/uptake-server/services';
 
@@ -20,13 +22,13 @@ export default async function Portfolio({ params }: { params: Promise<{ org: str
   return (
     <main>
       <h1>Portfolio</h1>
-      <p>As of {asOf}. Every number here is computed from hand-entered records; none is measured usage.</p>
+      <p>As of {asOf}. Every number here is computed from hand-entered records; none is measured usage. {DASH_MEANING}</p>
 
       <h2>Adoption</h2>
       <p>Pooled adoption: <strong>{rate(pooled.pooled_bps)}</strong> over {pooled.reported} use case(s) with a fresh check-in. A reported count over a hand-kept roster.</p>
       {callouts(p).length > 0 && (
         <ul aria-label="Not in the pooled number">
-          {callouts(p).map((c) => <li key={c.key}><strong>{c.count}</strong> use case(s) {c.text} ({c.key})</li>)}
+          {callouts(p).map((c) => <li key={c.key}><strong>{c.count}</strong> use case(s) {c.text} <small>({c.key})</small></li>)}
         </ul>
       )}
       <p>Roster seats, not unique people: a person on two use cases is counted on both.</p>
@@ -34,7 +36,7 @@ export default async function Portfolio({ params }: { params: Promise<{ org: str
       <h2>Counts by stage</h2>
       <DataTable caption="Use cases by stage">
         <thead><tr><th scope="col">Stage</th><th scope="col">Use cases</th><th scope="col">Stuck</th></tr></thead>
-        <tbody>{STAGES.map((s) => <tr key={s}><th scope="row">{s}</th><td>{r.by_stage[s]}</td><td>{s === 'retired' ? '—' : r.stuck_by_stage[s]}</td></tr>)}</tbody>
+        <tbody>{STAGES.map((s) => <tr key={s}><th scope="row">{STAGE_LABEL[s]}</th><td className="num">{r.by_stage[s]}</td><td className="num">{s === 'retired' ? '—' : r.stuck_by_stage[s]}</td></tr>)}</tbody>
       </DataTable>
 
       <h2>Stuck ({r.stuck})</h2>
@@ -47,13 +49,13 @@ export default async function Portfolio({ params }: { params: Promise<{ org: str
                 <th scope="row"><Link href={`/o/${ctx.slug}/use-cases/${v.id}`}>{v.name}</Link></th>
                 <td>{names.name(v.ownerId)}</td>
                 <td>{names.name(v.sponsorId)}</td>
-                <td>{v.stage}</td>
-                <td>{v.stall?.daysInStage ?? '—'}</td>
-                <td>{v.stall?.daysSinceCheckinRef ?? '—'}</td>
-                <td>{v.stall?.reasons.join(', ') || (v.stage === 'stalled' ? 'stage is stalled' : '—')}</td>
+                <td>{STAGE_LABEL[v.stage]}</td>
+                <td className="num">{v.stall?.daysInStage ?? '—'}</td>
+                <td className="num">{v.stall?.daysSinceCheckinRef ?? '—'}</td>
+                <td><StallStatus view={v} /></td>
                 <td>{v.openBlockerTypes.length ? v.openBlockerTypes.map(label).join(', ') : 'none: untagged'}</td>
-                <td>{rate(v.adoption.adoption_bps)}</td>
-                <td>{rate(v.adoption.training_bps)}</td>
+                <td className="num"><Rate bps={v.adoption.adoption_bps} /></td>
+                <td className="num"><Rate bps={v.adoption.training_bps} /></td>
               </tr>
             ))}
           </tbody>
@@ -65,8 +67,8 @@ export default async function Portfolio({ params }: { params: Promise<{ org: str
       <DataTable caption="Blockers by type">
         <thead><tr><th scope="col">Type</th><th scope="col">Stuck use cases</th><th scope="col">Use cases blocked</th><th scope="col">Open blockers</th></tr></thead>
         <tbody>
-          {r.stuck_by_type_ranked.map((t) => <tr key={t}><th scope="row">{label(t)}</th><td>{r.stuck_by_type[t]}</td><td>{r.use_cases_blocked[t]}</td><td>{r.open_blockers[t]}</td></tr>)}
-          <tr><th scope="row">Stuck, no open blocker</th><td>{r.stuck_untagged}</td><td>—</td><td>—</td></tr>
+          {r.stuck_by_type_ranked.map((t) => <tr key={t}><th scope="row">{label(t)}</th><td className="num">{r.stuck_by_type[t]}</td><td className="num">{r.use_cases_blocked[t]}</td><td className="num">{r.open_blockers[t]}</td></tr>)}
+          <tr><th scope="row">Stuck, no open blocker</th><td className="num">{r.stuck_untagged}</td><td className="num">—</td><td className="num">—</td></tr>
         </tbody>
       </DataTable>
       <p>{r.open_blockers_total} open blocker(s) in all.</p>

@@ -2,9 +2,11 @@ import Link from 'next/link';
 import { requireOrg } from '@/core/authz/guards';
 import { withOrg } from '@/core/db/rls';
 import { ActionForm } from '@/core/ui/action-form';
-import { memberNames, rate, allViews } from '@/lib/uptake-server/read';
+import { memberNames, allViews } from '@/lib/uptake-server/read';
 import { today } from '@/lib/uptake-server/services';
 import { createUseCase } from './actions';
+import { STAGE_LABEL } from '@/lib/uptake-server/messages';
+import { Adoption, Rate, StallStatus } from './status';
 import { DataTable } from './table';
 
 export const metadata = { title: 'Use cases' };
@@ -26,11 +28,11 @@ export default async function UseCases({ params }: { params: Promise<{ org: stri
             {rows.map(({ view: v }) => (
               <tr key={v.id}>
                 <th scope="row"><Link href={`/o/${ctx.slug}/use-cases/${v.id}`}>{v.name}</Link></th>
-                <td>{v.stage}</td>
+                <td>{STAGE_LABEL[v.stage]}</td>
                 <td>{names.name(v.ownerId)}</td>
-                <td>{v.stall?.flagged ? `Flagged: ${v.stall.reasons.join(', ')}` : 'Not flagged'}</td>
-                <td>{rate(v.adoption.adoption_bps)} <small>({v.adoption.status})</small></td>
-                <td>{rate(v.adoption.training_bps)}</td>
+                <td><StallStatus view={v} /></td>
+                <td className="num"><Adoption adoption={v.adoption} /></td>
+                <td className="num"><Rate bps={v.adoption.training_bps} /></td>
               </tr>
             ))}
           </tbody>
