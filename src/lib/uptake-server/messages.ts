@@ -31,6 +31,9 @@ const MESSAGES: Record<string, string> = {
   RESOLVED_BEFORE_OPENED: 'It cannot be resolved before it was opened.',
   REOPENS_UNKNOWN: 'The blocker to reopen is not on this use case.',
   REOPENS_NOT_RESOLVED: 'Only a resolved blocker can be reopened.',
+  ALREADY_REOPENED: 'That blocker has already been reopened once.',
+  OPENED_IN_FUTURE: 'The day opened is after today.',
+  RESOLVED_IN_FUTURE: 'The day resolved is after today.',
   ALREADY_RESOLVED: 'It is already resolved.',
   // roster, D-055, D-067 to D-069
   ALREADY_REMOVED: 'This person is already off the roster.',
