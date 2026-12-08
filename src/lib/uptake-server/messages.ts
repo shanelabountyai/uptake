@@ -51,4 +51,4 @@ export function refusal(codes: readonly string[], ctx: { rosterSize?: number } =
   return { error: codes.map((c) => `${c}: ${text(c)}`).join(' · ') };
 }
 
-export const messageCodes = Object.keys(MESSAGES);
+export const messageCodes = [...Object.keys(MESSAGES), 'COUNT_EXCEEDS_ROSTER'];

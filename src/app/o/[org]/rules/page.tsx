@@ -1,4 +1,5 @@
 import { requireOrg } from '@/core/authz/guards';
+import { DataTable } from '@/app/o/[org]/use-cases/table';
 import { STAGES } from '@/lib/uptake/history';
 import { rules } from '@/lib/uptake-server/rules';
 
@@ -16,15 +17,15 @@ export default async function Rules({ params }: { params: Promise<{ org: string 
       <p>Read-only. These are data files in the repository; changing one is a code change, not a setting.</p>
 
       <h2>Stall limits{tag(limits.illustrative)}</h2>
-      <table>
+      <DataTable caption="Stall limits by stage">
         <thead><tr><th scope="col">Stage</th><th scope="col">Owner check-in within</th><th scope="col">Stage unchanged for at most</th></tr></thead>
         <tbody>
           {STAGES.filter((s) => s in limits.stages).map((s) => {
             const l = limits.stages[s as keyof typeof limits.stages]!;
-            return <tr key={s}><td>{s}</td><td>{days(l.checkin_days)}</td><td>{days(l.stage_days)}</td></tr>;
+            return <tr key={s}><th scope="row">{s}</th><td>{days(l.checkin_days)}</td><td>{days(l.stage_days)}</td></tr>;
           })}
         </tbody>
-      </table>
+      </DataTable>
       <p>A check-in counts as fresh for adoption for {limits.freshness_days} days. A note may be up to {limits.note_max_chars} characters.</p>
 
       <h2>Blocker types{tag(types.illustrative)}</h2>

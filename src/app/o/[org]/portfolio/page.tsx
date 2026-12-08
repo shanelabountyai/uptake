@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { requireOrg } from '@/core/authz/guards';
+import { DataTable } from '@/app/o/[org]/use-cases/table';
 import { withOrg } from '@/core/db/rls';
 import { STAGES } from '@/lib/uptake/history';
 import { callouts, memberNames, portfolio, rate } from '@/lib/uptake-server/read';
@@ -31,19 +32,19 @@ export default async function Portfolio({ params }: { params: Promise<{ org: str
       <p>Roster seats, not unique people: a person on two use cases is counted on both.</p>
 
       <h2>Counts by stage</h2>
-      <table>
+      <DataTable caption="Use cases by stage">
         <thead><tr><th scope="col">Stage</th><th scope="col">Use cases</th><th scope="col">Stuck</th></tr></thead>
-        <tbody>{STAGES.map((s) => <tr key={s}><td>{s}</td><td>{r.by_stage[s]}</td><td>{s === 'retired' ? '—' : r.stuck_by_stage[s]}</td></tr>)}</tbody>
-      </table>
+        <tbody>{STAGES.map((s) => <tr key={s}><th scope="row">{s}</th><td>{r.by_stage[s]}</td><td>{s === 'retired' ? '—' : r.stuck_by_stage[s]}</td></tr>)}</tbody>
+      </DataTable>
 
       <h2>Stuck ({r.stuck})</h2>
       {stuck.length === 0 ? <p>Nothing is stuck.</p> : (
-        <table>
+        <DataTable caption="Stuck use cases">
           <thead><tr><th scope="col">Use case</th><th scope="col">Owner</th><th scope="col">Sponsor</th><th scope="col">Stage</th><th scope="col">Days in stage</th><th scope="col">Days since owner check-in</th><th scope="col">Reasons</th><th scope="col">Open blockers</th><th scope="col">Adoption</th><th scope="col">Training</th></tr></thead>
           <tbody>
             {stuck.map((v) => (
               <tr key={v.id}>
-                <td><Link href={`/o/${ctx.slug}/use-cases/${v.id}`}>{v.name}</Link></td>
+                <th scope="row"><Link href={`/o/${ctx.slug}/use-cases/${v.id}`}>{v.name}</Link></th>
                 <td>{names.name(v.ownerId)}</td>
                 <td>{names.name(v.sponsorId)}</td>
                 <td>{v.stage}</td>
@@ -56,18 +57,18 @@ export default async function Portfolio({ params }: { params: Promise<{ org: str
               </tr>
             ))}
           </tbody>
-        </table>
+        </DataTable>
       )}
 
       <h2>Blockers by type</h2>
       <p>A use case with blockers of two types counts under both, so the stuck column does not sum to the stuck count. Ranked by stuck use cases.</p>
-      <table>
+      <DataTable caption="Blockers by type">
         <thead><tr><th scope="col">Type</th><th scope="col">Stuck use cases</th><th scope="col">Use cases blocked</th><th scope="col">Open blockers</th></tr></thead>
         <tbody>
-          {r.stuck_by_type_ranked.map((t) => <tr key={t}><td>{label(t)}</td><td>{r.stuck_by_type[t]}</td><td>{r.use_cases_blocked[t]}</td><td>{r.open_blockers[t]}</td></tr>)}
-          <tr><td>Stuck, no open blocker</td><td>{r.stuck_untagged}</td><td>—</td><td>—</td></tr>
+          {r.stuck_by_type_ranked.map((t) => <tr key={t}><th scope="row">{label(t)}</th><td>{r.stuck_by_type[t]}</td><td>{r.use_cases_blocked[t]}</td><td>{r.open_blockers[t]}</td></tr>)}
+          <tr><th scope="row">Stuck, no open blocker</th><td>{r.stuck_untagged}</td><td>—</td><td>—</td></tr>
         </tbody>
-      </table>
+      </DataTable>
       <p>{r.open_blockers_total} open blocker(s) in all.</p>
     </main>
   );

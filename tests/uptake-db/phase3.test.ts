@@ -8,6 +8,7 @@ import { withOrg } from '@/core/db/rls';
 import * as act from '@/app/o/[org]/use-cases/actions';
 import { assistBlockerType, assistSummary, FakeAssistModel, type AssistModel } from '@/lib/uptake-server/assist';
 import { refusal, messageCodes } from '@/lib/uptake-server/messages';
+import { FIELD_OF_CODE, fieldsFor } from '@/lib/uptake-server/fields';
 import { callouts, portfolio, rate, allViews } from '@/lib/uptake-server/read';
 import { setAssistModel, today } from '@/lib/uptake-server/services';
 import { fromDate, toDate } from '@/lib/uptake-server/days';
@@ -65,6 +66,10 @@ describe('messages', () => {
   it('has a sentence for every code a write can return', () => {
     const all = [...TRANSITION_CODES, ...CHECKIN_CODES, ...BLOCKER_CODES, ...ROSTER_CODES, 'ALREADY_RESOLVED', 'NAME_REQUIRED'];
     expect(all.filter((c) => c !== 'COUNT_EXCEEDS_ROSTER' && !messageCodes.includes(c))).toEqual([]);
+  });
+  it('maps only known codes to a field, and reads them from the error', () => {
+    expect(Object.keys(FIELD_OF_CODE).filter((c) => !messageCodes.includes(c))).toEqual([]);
+    expect(fieldsFor(refusal(['COUNT_EXCEEDS_ROSTER', 'NOTE_TOO_LONG', 'OWNER_REQUIRED'], { rosterSize: 2 }).error)).toEqual(['activeCount', 'note']);
   });
   it('shows every code, in the order given', () => {
     expect(refusal(['DATE_IN_FUTURE', 'OWNER_REQUIRED']).error).toMatch(/^DATE_IN_FUTURE: .* · OWNER_REQUIRED: /);

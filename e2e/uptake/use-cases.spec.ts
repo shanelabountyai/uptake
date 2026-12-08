@@ -31,7 +31,7 @@ test('a lead runs a use case from creation to check-in, and the portfolio says w
 
   await page.getByLabel('Person', { exact: true }).fill('Ada Example');
   await page.getByRole('button', { name: 'Add to roster' }).click();
-  await expect(page.getByRole('cell', { name: 'Ada Example' })).toBeVisible();
+  await expect(page.getByRole('rowheader', { name: 'Ada Example' })).toBeVisible();
 
   // AC-12: one form; the count refusal names the roster size.
   const today = await page.getByLabel('Period end').inputValue();
