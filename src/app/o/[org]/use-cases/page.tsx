@@ -5,6 +5,7 @@ import { ActionForm } from '@/core/ui/action-form';
 import { memberNames, rate, allViews } from '@/lib/uptake-server/read';
 import { today } from '@/lib/uptake-server/services';
 import { createUseCase } from './actions';
+import { DataTable } from './table';
 
 export const metadata = { title: 'Use cases' };
 
@@ -19,12 +20,12 @@ export default async function UseCases({ params }: { params: Promise<{ org: stri
       <h1>Use cases</h1>
       <p>As of {asOf}. Adoption is a reported count over a hand-kept roster; — means there is no rate to show.</p>
       {rows.length === 0 ? <p>No use cases yet.</p> : (
-        <table>
+        <DataTable caption="All use cases">
           <thead><tr><th scope="col">Use case</th><th scope="col">Stage</th><th scope="col">Owner</th><th scope="col">Stall rule</th><th scope="col">Adoption</th><th scope="col">Training</th></tr></thead>
           <tbody>
             {rows.map(({ view: v }) => (
               <tr key={v.id}>
-                <td><Link href={`/o/${ctx.slug}/use-cases/${v.id}`}>{v.name}</Link></td>
+                <th scope="row"><Link href={`/o/${ctx.slug}/use-cases/${v.id}`}>{v.name}</Link></th>
                 <td>{v.stage}</td>
                 <td>{names.name(v.ownerId)}</td>
                 <td>{v.stall?.flagged ? `Flagged: ${v.stall.reasons.join(', ')}` : 'Not flagged'}</td>
@@ -33,7 +34,7 @@ export default async function UseCases({ params }: { params: Promise<{ org: stri
               </tr>
             ))}
           </tbody>
-        </table>
+        </DataTable>
       )}
       {lead && (
         <>

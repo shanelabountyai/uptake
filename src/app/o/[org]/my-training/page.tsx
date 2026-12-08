@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { requireOrg } from '@/core/authz/guards';
 import { withOrg } from '@/core/db/rls';
-import { UptakeForm as ActionForm } from '@/app/o/[org]/use-cases/form';
+import { Submit, UptakeForm as ActionForm } from '@/app/o/[org]/use-cases/form';
 import { fromDate } from '@/lib/uptake-server/days';
 import { today } from '@/lib/uptake-server/services';
 import { recordTraining } from '../use-cases/actions';
@@ -24,14 +24,16 @@ export default async function MyTraining({ params }: { params: Promise<{ org: st
             <li key={s.id}>
               <Link href={`/o/${ctx.slug}/use-cases/${s.useCaseId}`}>{s.useCase.name}</Link>: added {fromDate(s.addedOn)},{' '}
               {s.trainedOn ? `trained ${fromDate(s.trainedOn)}` : 'not trained yet'}
-              {!s.trainedOn && (
-                <ActionForm action={recordTraining.bind(null, ctx.slug)}>
-                  <input type="hidden" name="useCaseId" value={s.useCaseId} />
-                  <input type="hidden" name="entryId" value={s.id} />
-                  <label>Trained on <input name="trainedOn" type="date" defaultValue={asOf} max={asOf} required /></label>
-                  <button type="submit">Mark trained for {s.useCase.name}</button>
-                </ActionForm>
-              )}
+              <ActionForm action={recordTraining.bind(null, ctx.slug)}>
+                {!s.trainedOn && (
+                  <>
+                    <input type="hidden" name="useCaseId" value={s.useCaseId} />
+                    <input type="hidden" name="entryId" value={s.id} />
+                    <label>Trained on <input name="trainedOn" type="date" defaultValue={asOf} max={asOf} required /></label>
+                    <Submit>Mark trained for {s.useCase.name}</Submit>
+                  </>
+                )}
+              </ActionForm>
             </li>
           ))}
         </ul>

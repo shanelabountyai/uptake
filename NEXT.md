@@ -1,5 +1,38 @@
 # NEXT
 
+## ▶ 2026-12-08 (local, attended, Claude Sonnet 5.5): PRD-02 built on branch `prd-02`
+
+**Open item for the next session: PRD-03** ([`docs/uptake/prds/PRD-03-readable-ui.md`](docs/uptake/prds/PRD-03-readable-ui.md)), cut from `main` once the PRD-02 pull request merges. **Model: Sonnet.**
+
+### Built (PRD-02, R1 to R5)
+
+- `UptakeForm`: nothing disabled while pending, "Saving…" label, focus to the error after a refusal, status notice after a success (D-098).
+- `fields.ts`: refusal code to field, giving `aria-invalid` and `aria-describedby`.
+- `DataTable`: caption and its own horizontal scroll region, on all uptake tables; row headers.
+- Roster inputs named per person.
+- Tests: `e2e/uptake/a11y-forms.spec.ts` (2 tests), 1 field-map test.
+
+### Gate, as printed (local, macOS)
+
+| Command | Result |
+|---|---|
+| `TZ=America/Chicago npm test` | `Test Files 58 passed (58)`, `Tests 1812 passed \| 26 skipped (1838)`, exit 0 |
+| `npm run test:e2e` | `21 passed (14.0s)`, exit 0 (first run: 1 failed, a URL bug in the new spec) |
+| `npm run uptake:eval` | `63/63 golden cases pass` |
+| `npm run uptake:lint` / `fixtures:check` | 0 problems / 0 problems |
+| `npm run typecheck` / `lint` | exit 0 / 0 errors (1 old warning) |
+| `npm run foundation:drift` / `check-modules` | clean / all pass |
+
+### Not done
+
+- No hand check with VoiceOver or a keyboard this run.
+- **Upstream (saas-foundation):** `src/core/ui/action-form.tsx` has the same `fieldset disabled` focus loss; the create use case form uses it. Fix there, take it in a later release.
+
+### You:
+
+1. **You:** review and merge the PRD-02 draft pull request.
+2. **You:** start the next session on **Sonnet** for PRD-03.
+
 ## ▶ 2026-12-07 (local, attended, Claude Opus 5.5): PRD-01 built on branch `prd-01-rule-fidelity`
 
 **Open item for the next session: PRD-02** ([`docs/uptake/prds/PRD-02-accessible-forms-tables.md`](docs/uptake/prds/PRD-02-accessible-forms-tables.md)), cut from `main` once the PRD-01 pull request merges. **Model: Sonnet.** PR #6 (the review PRDs) was merged this session on Shane's go, under D-009.

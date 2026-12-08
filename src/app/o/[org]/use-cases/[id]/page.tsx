@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireOrg } from '@/core/authz/guards';
 import { withOrg } from '@/core/db/rls';
-import { UptakeForm as ActionForm } from '@/app/o/[org]/use-cases/form';
+import { Submit, UptakeForm as ActionForm } from '@/app/o/[org]/use-cases/form';
+import { DataTable } from '@/app/o/[org]/use-cases/table';
 import { STAGES } from '@/lib/uptake/history';
 import { assistBlockerType, assistSummary } from '@/lib/uptake-server/assist';
 import { loadHistory } from '@/lib/uptake-server/history';
@@ -71,7 +72,7 @@ export default async function UseCasePage({ params, searchParams }: { params: Pr
             <option value="">None</option>
             {names.members.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
           </select></label>
-          <button type="submit">Save {label.toLowerCase()}</button>
+          <Submit>Save {label.toLowerCase()}</Submit>
         </ActionForm>
       ))}
 
@@ -85,43 +86,47 @@ export default async function UseCasePage({ params, searchParams }: { params: Pr
           </select></label>
           <label>Effective on <input name="effectiveOn" type="date" defaultValue={asOf} max={asOf} required /></label>
           <label>Note (the reason, when retiring or moving back) <textarea name="note" /></label>
-          <button type="submit">Change stage</button>
+          <Submit>Change stage</Submit>
         </ActionForm>
       )}
 
       <h2>Roster and training</h2>
       <p>Roster seats on this use case. A person on two use cases holds two seats.</p>
-      <table>
+      <DataTable caption="Roster seats">
         <thead><tr><th scope="col">Person</th><th scope="col">Added</th><th scope="col">Removed</th><th scope="col">Trained</th>{canWrite && <th scope="col">Change</th>}</tr></thead>
         <tbody>
           {uc.roster.map((r) => (
             <tr key={r.id}>
-              <td>{r.personName}{r.userId ? ` (${names.name(r.userId)})` : ''}</td>
+              <th scope="row">{r.personName}{r.userId ? ` (${names.name(r.userId)})` : ''}</th>
               <td>{fromDate(r.addedOn)}</td>
               <td>{fromDateOrNull(r.removedOn) ?? '—'}</td>
               <td>{fromDateOrNull(r.trainedOn) ?? 'not yet'}</td>
               {canWrite && (
                 <td>
-                  {!r.trainedOn && !r.removedOn && (
-                    <ActionForm action={bind(act.recordTraining)}>
-                      {hidden}<input type="hidden" name="entryId" value={r.id} />
-                      <label>Trained on <input name="trainedOn" type="date" defaultValue={asOf} max={asOf} required /></label>
-                      <button type="submit">Record training for {r.personName}</button>
-                    </ActionForm>
-                  )}
-                  {!r.removedOn && (
-                    <ActionForm action={bind(act.removeFromRoster)}>
-                      {hidden}<input type="hidden" name="entryId" value={r.id} />
-                      <label>Removed on <input name="removedOn" type="date" defaultValue={asOf} max={asOf} required /></label>
-                      <button type="submit">Remove {r.personName}</button>
-                    </ActionForm>
-                  )}
+                  <ActionForm action={bind(act.recordTraining)}>
+                    {!r.trainedOn && !r.removedOn && (
+                      <>
+                        {hidden}<input type="hidden" name="entryId" value={r.id} />
+                        <label>Trained on, {r.personName} <input name="trainedOn" type="date" defaultValue={asOf} max={asOf} required /></label>
+                        <Submit>Record training for {r.personName}</Submit>
+                      </>
+                    )}
+                  </ActionForm>
+                  <ActionForm action={bind(act.removeFromRoster)}>
+                    {!r.removedOn && (
+                      <>
+                        {hidden}<input type="hidden" name="entryId" value={r.id} />
+                        <label>Removed on, {r.personName} <input name="removedOn" type="date" defaultValue={asOf} max={asOf} required /></label>
+                        <Submit>Remove {r.personName}</Submit>
+                      </>
+                    )}
+                  </ActionForm>
                 </td>
               )}
             </tr>
           ))}
         </tbody>
-      </table>
+      </DataTable>
       {canWrite && (
         <ActionForm action={bind(act.addToRoster)}>
           {hidden}
@@ -132,7 +137,7 @@ export default async function UseCasePage({ params, searchParams }: { params: Pr
           </select></label>
           <label>Added on <input name="addedOn" type="date" defaultValue={asOf} max={asOf} required /></label>
           <label>Trained on (optional) <input name="trainedOn" type="date" max={asOf} /></label>
-          <button type="submit">Add to roster</button>
+          <Submit>Add to roster</Submit>
         </ActionForm>
       )}
 
@@ -148,15 +153,15 @@ export default async function UseCasePage({ params, searchParams }: { params: Pr
             <option value="">No, this is a new check-in</option>
             {checkIns.filter((c) => !supersededBy.has(c.id)).map((c) => <option key={c.id} value={c.id}>{fromDate(c.periodStart)} to {fromDate(c.periodEnd)}: {c.activeCount}</option>)}
           </select></label>
-          <button type="submit">Record check-in</button>
+          <Submit>Record check-in</Submit>
         </ActionForm>
       )}
-      <table>
+      <DataTable caption="Check-ins recorded">
         <thead><tr><th scope="col">Period</th><th scope="col">Reported active</th><th scope="col">Note</th><th scope="col">Recorded</th><th scope="col">Status</th></tr></thead>
         <tbody>
           {checkIns.map((c) => (
             <tr key={c.id}>
-              <td>{fromDate(c.periodStart)} to {fromDate(c.periodEnd)}</td>
+              <th scope="row">{fromDate(c.periodStart)} to {fromDate(c.periodEnd)}</th>
               <td>{c.activeCount}</td>
               <td>{c.note}</td>
               <td>{fromDate(c.recordedOn)}{c.byOwner ? ' by the owner' : ''}</td>
@@ -164,15 +169,15 @@ export default async function UseCasePage({ params, searchParams }: { params: Pr
             </tr>
           ))}
         </tbody>
-      </table>
+      </DataTable>
       <section aria-labelledby="summary-h">
         <h3 id="summary-h">Summary of the notes (suggestion, from the {summary.source === 'fake' ? 'fake model' : 'template, no model'})</h3>
         <p>{summary.value}</p>
         {canWrite && (
           <ActionForm action={bind(act.decideSummary)}>
             {hidden}
-            <button type="submit" name="decision" value="accepted">Accept summary</button>{' '}
-            <button type="submit" name="decision" value="declined">Decline summary</button>
+            <Submit name="decision" value="accepted">Accept summary</Submit>{' '}
+            <Submit name="decision" value="declined">Decline summary</Submit>
           </ActionForm>
         )}
       </section>
@@ -190,14 +195,18 @@ export default async function UseCasePage({ params, searchParams }: { params: Pr
                   {!rules.types.types.some((t) => t.id === b.type) && <option value={b.type} disabled>{b.type} (no longer in the taxonomy)</option>}
                   {rules.types.types.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
                 </select></label>
-                <button type="submit">Change type</button>
+                <Submit>Change type</Submit>
               </ActionForm>
             )}
-            {canWrite && !b.resolvedOn && (
+            {canWrite && (
               <ActionForm action={bind(act.resolveBlocker)}>
-                {hidden}<input type="hidden" name="blockerId" value={b.id} />
-                <label>Resolved on <input name="resolvedOn" type="date" defaultValue={asOf} max={asOf} required /></label>
-                <button type="submit">Resolve “{b.title}”</button>
+                {!b.resolvedOn && (
+                  <>
+                    {hidden}<input type="hidden" name="blockerId" value={b.id} />
+                    <label>Resolved on <input name="resolvedOn" type="date" defaultValue={asOf} max={asOf} required /></label>
+                    <Submit>Resolve “{b.title}”</Submit>
+                  </>
+                )}
               </ActionForm>
             )}
           </li>
@@ -230,7 +239,7 @@ export default async function UseCasePage({ params, searchParams }: { params: Pr
               <option value="">No</option>
               {uc.blockers.filter((b) => b.resolvedOn && !uc.blockers.some((x) => x.reopensId === b.id)).map((b) => <option key={b.id} value={b.id}>{b.title}</option>)}
             </select></label>
-            <button type="submit">Open blocker</button>
+            <Submit>Open blocker</Submit>
           </ActionForm>
         </>
       )}

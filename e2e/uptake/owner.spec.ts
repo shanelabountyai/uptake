@@ -10,7 +10,7 @@ test('owner: roster, check-in, stage, blocker', async ({ page }) => {
   for (const person of ['Calla Brightwell', 'Doran Pike']) {
     await page.getByLabel('Person', { exact: true }).fill(person);
     await page.getByRole('button', { name: 'Add to roster' }).click();
-    await expect(page.getByRole('cell', { name: person })).toBeVisible();
+    await expect(page.getByRole('rowheader', { name: person })).toBeVisible();
   }
 
   const today = await page.getByLabel('Period end').inputValue();
