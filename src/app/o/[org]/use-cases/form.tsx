@@ -78,7 +78,7 @@ export function UptakeForm({ action, children }: { action: (form: FormData) => P
         });
       }}
     >
-      {error && <p role="alert" id={errorId} ref={alertRef} tabIndex={-1}>{error}</p>}
+      {error && <p role="alert" id={errorId} ref={alertRef} tabIndex={-1}>{error.split(/(\([A-Z_]+\))/).map((part, i) => (i % 2 ? <small key={i}>{part}</small> : part))}</p>}
       <p role="status" ref={noticeRef} tabIndex={-1}>{notice}</p>
       <Saving.Provider value={pending ? submitter : null}>{children}</Saving.Provider>
     </form>

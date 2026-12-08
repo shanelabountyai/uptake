@@ -7,7 +7,9 @@ import { dbSystem as db } from '@/core/db/system';
 import { withOrg } from '@/core/db/rls';
 import * as act from '@/app/o/[org]/use-cases/actions';
 import { assistBlockerType, assistSummary, FakeAssistModel, type AssistModel } from '@/lib/uptake-server/assist';
-import { refusal, messageCodes } from '@/lib/uptake-server/messages';
+import { refusal, messageCodes, STAGE_LABEL, STALL_LABEL } from '@/lib/uptake-server/messages';
+import { STAGES } from '@/lib/uptake/history';
+import { STALL_REASONS } from '@/lib/uptake/stall';
 import { FIELD_OF_CODE, fieldsFor } from '@/lib/uptake-server/fields';
 import { callouts, portfolio, rate, allViews } from '@/lib/uptake-server/read';
 import { setAssistModel, today } from '@/lib/uptake-server/services';
@@ -67,12 +69,17 @@ describe('messages', () => {
     const all = [...TRANSITION_CODES, ...CHECKIN_CODES, ...BLOCKER_CODES, ...ROSTER_CODES, 'ALREADY_RESOLVED', 'NAME_REQUIRED'];
     expect(all.filter((c) => c !== 'COUNT_EXCEEDS_ROSTER' && !messageCodes.includes(c))).toEqual([]);
   });
+  it('has words for every stage and stall reason (P3-AC2), and says what to do on an empty roster', () => {
+    expect(Object.keys(STAGE_LABEL).sort()).toEqual([...STAGES].sort());
+    expect(Object.keys(STALL_LABEL).sort()).toEqual([...STALL_REASONS].sort());
+    expect(refusal(['COUNT_EXCEEDS_ROSTER'], { rosterSize: 0 }).error).toContain('add people to the roster first');
+  });
   it('maps only known codes to a field, and reads them from the error', () => {
     expect(Object.keys(FIELD_OF_CODE).filter((c) => !messageCodes.includes(c))).toEqual([]);
     expect(fieldsFor(refusal(['COUNT_EXCEEDS_ROSTER', 'NOTE_TOO_LONG', 'OWNER_REQUIRED'], { rosterSize: 2 }).error)).toEqual(['activeCount', 'note']);
   });
   it('shows every code, in the order given', () => {
-    expect(refusal(['DATE_IN_FUTURE', 'OWNER_REQUIRED']).error).toMatch(/^DATE_IN_FUTURE: .* · OWNER_REQUIRED: /);
+    expect(refusal(['DATE_IN_FUTURE', 'OWNER_REQUIRED']).error).toMatch(/^The effective date is after today\. \(DATE_IN_FUTURE\) · .* \(OWNER_REQUIRED\)$/);
   });
 });
 
@@ -83,7 +90,7 @@ describe('AC-12: one check-in form; a count above the roster names the roster si
     for (const personName of ['Ada Example', 'Ben Example']) await as(owner, () => act.addToRoster(SLUG, { useCaseId: id, personName, addedOn: addDays(t, -10) }));
     const form = { useCaseId: id, periodStart: addDays(t, -7), periodEnd: t, note: 'Used it for call notes.' };
     const refused = await as(owner, () => act.recordCheckIn(SLUG, { ...form, activeCount: '3' }));
-    expect(refused).toEqual({ error: expect.stringContaining('COUNT_EXCEEDS_ROSTER: The count is more than the 2 people on the roster') });
+    expect(refused).toEqual({ error: expect.stringContaining('The count is more than the 2 people on the roster') });
     expect(await db.checkIn.count()).toBe(0);
     expect(await as(owner, () => act.recordCheckIn(SLUG, { ...form, activeCount: '2' }))).toEqual({ notice: 'Check-in recorded.' });
     expect(await db.checkIn.findFirst()).toMatchObject({ activeCount: 2, byOwner: true });
@@ -243,7 +250,7 @@ describe('D-067 to D-069: a future roster date is refused', () => {
 describe('D-071, D-072: bad days and foreign secondary ids', () => {
   it('a bad effective day is BAD_DATE, alone', async () => {
     const id = await newUseCase();
-    expect(await as(owner, () => act.changeStage(SLUG, { useCaseId: id, to: 'pilot', effectiveOn: '2026-02-30', note: '' }))).toEqual({ error: expect.stringMatching(/^BAD_DATE: [^·]*$/) });
+    expect(await as(owner, () => act.changeStage(SLUG, { useCaseId: id, to: 'pilot', effectiveOn: '2026-02-30', note: '' }))).toEqual({ error: expect.stringMatching(/^[^·]* \(BAD_DATE\)$/) });
   });
   it('a supersedes or reopens id from another use case is notFound, and nothing is written', async () => {
     const a = await newUseCase('A');

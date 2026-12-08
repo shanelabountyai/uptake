@@ -1,5 +1,37 @@
-// One sentence per refusal code (plan 3.1). A refusal shows every code it carries, in the engine's order, each with its
-// code so the person and the PRD use the same name. AC-12: COUNT_EXCEEDS_ROSTER names the roster size.
+// Every code a page shows has its words here (PRD-03 R1): refusals, stall reasons, adoption statuses, stages, roll-ups.
+import type { AdoptionStatus } from '@/lib/uptake/adoption';
+import type { Stage } from '@/lib/uptake/history';
+import type { StallResult, StallReason } from '@/lib/uptake/stall';
+import type { StallLimits } from '@/lib/uptake/rules';
+
+export const STAGE_LABEL: Record<Stage, string> = { idea: 'Idea', pilot: 'Pilot', scaling: 'Scaling', in_use: 'In use', stalled: 'Stalled', retired: 'Retired' };
+export const STALL_LABEL: Record<StallReason, string> = {
+  NO_OWNER: 'No business owner named',
+  STALE_CHECKIN: 'No owner check-in within the limit for this stage',
+  STALE_STAGE: 'In this stage longer than the limit',
+};
+export const STATUS_LABEL: Record<AdoptionStatus, string> = {
+  OK: 'Fresh report',
+  NO_ROSTER: 'Nobody on the roster',
+  NO_REPORT: 'No check-in yet',
+  REPORT_STALE: 'Last check-in is too old',
+};
+export const ROLLUP_LABEL = {
+  stuck_untagged: 'stuck with no open blocker: nobody has written down why',
+  unreported: 'with no fresh check-in, so not in the pooled number',
+  no_roster: 'with nobody on the roster, so no rate at all',
+};
+export const DASH_MEANING = '— means there is no rate or number to show. It is not zero.';
+
+/** A stall reason with the engine's numbers and the rules file's limit. Counted from the stage start if the owner has not checked in since. */
+export function stallSentence(reason: StallReason, r: StallResult, limit: StallLimits['stages'][Stage]): string {
+  if (reason === 'STALE_CHECKIN') return `No owner check-in for ${r.daysSinceCheckinRef} days (limit ${limit.checkin_days})`;
+  if (reason === 'STALE_STAGE') return `${r.daysInStage} days in this stage (limit ${limit.stage_days})`;
+  return STALL_LABEL[reason];
+}
+
+// One sentence per refusal code (plan 3.1). A refusal shows every code it carries, in the engine's order: the sentence,
+// then its code (D-093), so the person and the PRD use the same name. AC-12: COUNT_EXCEEDS_ROSTER names the roster size.
 const MESSAGES: Record<string, string> = {
   // usecase
   NAME_REQUIRED: 'Give it a name.',
@@ -47,8 +79,12 @@ const MESSAGES: Record<string, string> = {
 
 export function refusal(codes: readonly string[], ctx: { rosterSize?: number } = {}): { error: string } {
   const text = (c: string) =>
-    c === 'COUNT_EXCEEDS_ROSTER' ? `The count is more than the ${ctx.rosterSize} ${ctx.rosterSize === 1 ? 'person' : 'people'} on the roster for that period.` : MESSAGES[c] ?? c;
-  return { error: codes.map((c) => `${c}: ${text(c)}`).join(' · ') };
+    c !== 'COUNT_EXCEEDS_ROSTER'
+      ? MESSAGES[c] ?? 'Refused.'
+      : ctx.rosterSize === 0
+        ? 'Nobody is on the roster for that period: add people to the roster first.'
+        : `The count is more than the ${ctx.rosterSize} ${ctx.rosterSize === 1 ? 'person' : 'people'} on the roster for that period.`;
+  return { error: codes.map((c) => `${text(c)} (${c})`).join(' · ') };
 }
 
 export const messageCodes = [...Object.keys(MESSAGES), 'COUNT_EXCEEDS_ROSTER'];

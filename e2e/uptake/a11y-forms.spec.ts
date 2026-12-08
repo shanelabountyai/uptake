@@ -63,7 +63,7 @@ test('P2-AC3, AC4: no sideways page scroll at 390px; every table is captioned wi
     }
   }
   await nav('Use cases');
-  await page.locator('tbody a').first().click();
+  await page.getByRole('link', { name: 'Demand forecast drafts', exact: true }).click();
   await expect(page.getByRole('region', { name: 'Roster seats' })).toBeVisible();
   await checkTables();
 });

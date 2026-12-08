@@ -15,7 +15,7 @@ test('a lead runs a use case from creation to check-in, and the portfolio says w
   await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
 
   // AC-14: no roster, so no rate: — and the status in words, never 0%.
-  await expect(page.getByText('— (NO_ROSTER)')).toBeVisible();
+  await expect(page.getByText('— · Nobody on the roster NO_ROSTER')).toBeVisible();
   await expect(page.locator('main')).not.toContainText('0.0%');
   await a11y(page);
 
@@ -27,7 +27,7 @@ test('a lead runs a use case from creation to check-in, and the portfolio says w
   await page.keyboard.press('Tab'); // submit
   await page.keyboard.press('Enter');
   // Next's route announcer is role=alert too, so the form's alert is found by its text.
-  await expect(page.getByRole('alert').filter({ hasText: 'OWNER_REQUIRED' })).toContainText(/OWNER_REQUIRED: .* · SPONSOR_REQUIRED: .* · ROSTER_REQUIRED: /);
+  await expect(page.getByRole('alert').filter({ hasText: 'OWNER_REQUIRED' })).toContainText(/Name a business owner first\. \(OWNER_REQUIRED\) · .* \(SPONSOR_REQUIRED\) · .* \(ROSTER_REQUIRED\)/);
 
   await page.getByLabel('Person', { exact: true }).fill('Ada Example');
   await page.getByRole('button', { name: 'Add to roster' }).click();
@@ -42,7 +42,7 @@ test('a lead runs a use case from creation to check-in, and the portfolio says w
   await expect(page.getByRole('alert').filter({ hasText: 'COUNT_EXCEEDS_ROSTER' })).toContainText('the 1 person on the roster');
   await page.getByLabel(/How many of the people on the roster/).fill('1');
   await page.getByRole('button', { name: 'Record check-in' }).click();
-  await expect(page.getByText('100.0% (OK, 1 of 1 reported active)')).toBeVisible();
+  await expect(page.getByText('100.0% · Fresh report OK (1 of 1 reported active)')).toBeVisible();
 
   // The assist: labelled as a suggestion with its source.
   await expect(page.getByRole('heading', { name: /Summary of the notes \(suggestion, from the (fake model|template, no model)\)/ })).toBeVisible();

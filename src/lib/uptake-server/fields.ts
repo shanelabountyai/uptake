@@ -30,5 +30,5 @@ export const FIELD_OF_CODE: Record<string, string> = {
   ADDED_IN_FUTURE: 'addedOn',
 };
 
-/** The fields named by an error string of the form `CODE: sentence · CODE: sentence` (messages.ts). */
-export const fieldsFor = (error: string) => (error.match(/[A-Z_]+(?=: )/g) ?? []).flatMap((c) => FIELD_OF_CODE[c] ?? []);
+/** The fields named by an error string of the form `sentence (CODE) · sentence (CODE)` (messages.ts). */
+export const fieldsFor = (error: string) => (error.match(/(?<=\()[A-Z_]+(?=\))/g) ?? []).flatMap((c) => FIELD_OF_CODE[c] ?? []);

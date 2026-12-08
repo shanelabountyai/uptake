@@ -1,5 +1,35 @@
 # NEXT
 
+## ▶ 2026-12-08 (local, attended, Claude Sonnet 5.5): PRD-03 built on branch `prd-03`
+
+**Open item for the next session: none.** The three review PRDs are built. PRD-03 R10 (one blocker form, no text in the URL) is optional and not built (D-100); build it only if Shane asks.
+
+### Built (PRD-03, R1 to R9)
+
+- One label map in `messages.ts`; stall reasons as sentences with days and limit; refusals sentence first, code in small type.
+- `globals.css`, grouped navigation with `aria-current` and a skip link, sectioned use-case page, empty states, glossary on Rules, title "uptake". Projects link removed (D-099).
+- Tests: `e2e/uptake/readable.spec.ts` (1), 1 label-map test; assertions updated to the new wording; the 390px test now opens a named use case with a roster.
+
+### Gate, as printed (local, macOS)
+
+| Command | Result |
+|---|---|
+| `TZ=America/Chicago npm test` | `Test Files 58 passed (58)`, `Tests 1813 passed \| 26 skipped (1839)`, exit 0 |
+| `npm run test:e2e` | `23 passed (13.6s)`, exit 0 (22 specs plus 1 temporary screenshot test, then removed; first run: 1 failed, the 390px test opened a use case with an empty roster) |
+| `npm run uptake:eval` | `63/63 golden cases pass` |
+| `npm run uptake:lint` / `fixtures:check` | 0 problems / 0 problems |
+| `npm run typecheck` / `lint` | exit 0 / 0 errors (1 old warning) |
+| `npm run foundation:drift` / `check-modules` | clean / all pass |
+
+### Not done
+
+- No hand check with VoiceOver or a keyboard. Screenshots of the portfolio and a use case were read at 1200px and 390px.
+- `src/app/page.tsx` (the signed-out root page) still has the template's "SaaS Foundation" heading; PRD-03 did not name it.
+
+### You:
+
+1. **You:** review and merge the PRD-03 draft pull request.
+
 ## ▶ 2026-12-08 (local, attended, Claude Sonnet 5.5): PRD-02 built on branch `prd-02`
 
 **Open item for the next session: PRD-03** ([`docs/uptake/prds/PRD-03-readable-ui.md`](docs/uptake/prds/PRD-03-readable-ui.md)), cut from `main` once the PRD-02 pull request merges. **Model: Sonnet.**
