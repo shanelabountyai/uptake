@@ -2,11 +2,12 @@
 
 ## ▶ 2026-12-07 (local, attended, Claude Opus 5.5): five-lens review, three PRDs on branch `review-2026-12-07`
 
-**Open item for the next session: build PRD-01, then PRD-02, then PRD-03**, one branch and one draft pull request each, each cut from `main` after the previous one merges. Docs only so far: no code changed.
+**Open item for the next session: build PRD-01, then PRD-02, then PRD-03, then PRD-04 (deploy)**, one branch and one draft pull request each, each cut from `main` after the previous one merges. Docs only so far: no code changed.
 
 1. [`docs/uptake/prds/PRD-01-rule-fidelity-writes.md`](docs/uptake/prds/PRD-01-rule-fidelity-writes.md): refuse future blocker dates, sponsor may not decide the summary, one reopen per blocker, no training on a removed seat, note cap, blocker type change (audited), concurrency test. **Model: Opus** (rules, permissions, audit).
 2. [`docs/uptake/prds/PRD-02-accessible-forms-tables.md`](docs/uptake/prds/PRD-02-accessible-forms-tables.md): focus after submit, errors tied to fields, tables at 390px, roster labels. **Model: Sonnet.**
 3. [`docs/uptake/prds/PRD-03-readable-ui.md`](docs/uptake/prds/PRD-03-readable-ui.md): plain words for codes, token stylesheet, grouped nav, title; one blocker form as an optional last step. **Model: Sonnet.**
+4. [`docs/uptake/prds/PRD-04-deploy.md`](docs/uptake/prds/PRD-04-deploy.md): password-protected demo at `uptake.labintelligence.co`, after PRD-03 merges (D-096). Decide first: how the demo stays current (manual reseed recommended) and whether the template cron stays. **Model: Opus** (secrets, scope claims, production data).
 
 ### Decided
 
