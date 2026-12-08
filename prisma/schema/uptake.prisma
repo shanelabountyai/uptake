@@ -100,9 +100,9 @@ model Blocker {
   note         String?
   openedOn     DateTime  @db.Date
   resolvedOn   DateTime? @db.Date
-  reopensId    String?   @db.Uuid
+  reopensId    String?   @unique @db.Uuid // D-092: a resolved blocker is reopened once
   reopens      Blocker?  @relation("Reopens", fields: [reopensId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  reopenedBy   Blocker[] @relation("Reopens")
+  reopenedBy   Blocker?  @relation("Reopens")
   openedById   String    @db.Uuid
   resolvedById String?   @db.Uuid
   createdAt    DateTime  @default(now()) @db.Timestamptz(6)
