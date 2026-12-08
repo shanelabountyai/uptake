@@ -1,5 +1,48 @@
 # NEXT
 
+## ▶ 2026-12-07 (local, attended, Claude Opus 5.5): PRD-01 built on branch `prd-01-rule-fidelity`
+
+**Open item for the next session: PRD-02** ([`docs/uptake/prds/PRD-02-accessible-forms-tables.md`](docs/uptake/prds/PRD-02-accessible-forms-tables.md)), cut from `main` once the PRD-01 pull request merges. **Model: Sonnet.** PR #6 (the review PRDs) was merged this session on Shane's go, under D-009.
+
+### Built (PRD-01, R1 to R12)
+
+- `checkBlocker(d, taxonomy, existing, today)`: `ALREADY_REOPENED`, `OPENED_IN_FUTURE`, `RESOLVED_IN_FUTURE` in D-095's order; `resolveBlocker` adds `RESOLVED_IN_FUTURE`.
+- `@unique` on `Blocker.reopensId`, migration `20261207000004_blocker_reopens_once` (local data checked first: no blocker reopened twice).
+- `decideSummary`: owner and lead only (D-094); the page shows Accept/Decline under `canWrite`.
+- `recordTraining` refuses `ALREADY_REMOVED` on a removed seat.
+- Check-in note capped at `NOTE_BOUNDARY_MAX` (20000) in the action schema; `NOTE_TOO_LONG` still answers at 2001.
+- `changeBlockerType` service and action, audited `blocker.type_changed` (D-091); a type control per blocker for owner and lead.
+- `max={asOf}` on both blocker date inputs; the reopen select omits blockers already reopened.
+- Tests: 3 engine tests; `tests/uptake-db/prd01.test.ts` with 11 tests, 3 of them concurrency tests; sponsor e2e asserts no Accept summary and no Change type.
+
+### Decided
+
+- D-097: the note cap lives in `services.ts` (a `'use server'` file may export only async functions); PRD-01's open questions take their defaults; `changeBlockerType` checks in this order: NotAllowed, notFound, then type.
+
+### Gate, as printed (local, macOS, local Postgres `uptake_test`)
+
+| Command | Result |
+|---|---|
+| `npm run uptake:eval` | `uptake:eval: 63/63 golden cases pass` |
+| `npm run test:uptake` | `Tests 1360 passed (1360)` |
+| `npm run uptake:lint` | `uptake:lint: 12 files, 0 problems` |
+| `npm run fixtures:check` | `fixtures:check: 6 files, 0 problems` |
+| `vitest run tests/uptake-db` | `Tests 66 passed` (after one test-order fix) |
+| `TZ=America/Chicago npm test` | `Test Files 58 passed (58)`, `Tests 1811 passed \| 26 skipped (1837)`, exit 0 |
+| `npm run test:e2e` | `19 passed (22.8s)`, exit 0 |
+| `npm run typecheck` / `lint` | exit 0 / 0 errors (1 old warning, `src/app/org-hooks.ts`) |
+| `npm run foundation:drift` | `clean against v1.7.0 (modules removed: billing)` |
+| `npm run foundation:check-modules` | all pass |
+
+### Not done
+
+- The e2e monitor stayed silent through a clean run (its watcher never matched the totals line). The run's own log is the record above.
+
+### You:
+
+1. **You:** review and merge the PRD-01 draft pull request (or let D-009 merge it when green).
+2. **You:** start the next session on **Sonnet** for PRD-02.
+
 ## ▶ 2026-12-07 (local, attended, Claude Opus 5.5): five-lens review, three PRDs on branch `review-2026-12-07`
 
 **Open item for the next session: build PRD-01, then PRD-02, then PRD-03, then PRD-04 (deploy)**, one branch and one draft pull request each, each cut from `main` after the previous one merges. Docs only so far: no code changed.

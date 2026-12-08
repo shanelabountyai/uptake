@@ -30,6 +30,11 @@ export class NotAllowed extends Refused {
   }
 }
 
+/** PRD-01 R3c: a boundary guard against an oversized body, not a rule. Well above note_max_chars, so the engine's
+ * NOTE_TOO_LONG still answers within the limit; checked at load below. */
+export const NOTE_BOUNDARY_MAX = 20_000;
+if (rules.limits.note_max_chars >= NOTE_BOUNDARY_MAX) throw new Error('note_max_chars must stay below NOTE_BOUNDARY_MAX');
+
 export const today = (): Day => dayIn(rules.calendar.time_zone, now());
 
 const isLead = (a: Actor) => a.role === 'owner' || a.role === 'admin';
@@ -119,10 +124,10 @@ export function recordCheckIn(a: Actor, useCaseId: string, d: CheckInDraft): Pro
 export type OpenBlockerDraft = { type: string; title: string; note?: string | null; openedOn: Day; reopens?: string | null; assistShown?: boolean };
 
 export function openBlocker(a: Actor, useCaseId: string, d: OpenBlockerDraft): Promise<Result<BlockerCode>> {
-  return onUseCase(a, useCaseId, async (tx, uc, h) => {
+  return onUseCase(a, useCaseId, async (tx, uc, h, day) => {
     if (!mayWrite(a, uc) && uc.sponsorId !== a.userId) throw new NotAllowed('blocker.open');
     if (d.reopens && !h.blockers.some((b) => b.id === d.reopens)) notFound(); // D-072
-    const codes = checkBlocker({ ...d, resolvedOn: null }, rules.types, h.blockers);
+    const codes = checkBlocker({ ...d, resolvedOn: null }, rules.types, h.blockers, day);
     if (codes.length) return { ok: false as const, codes };
     const b = await tx.blocker.create({
       data: { orgId: a.orgId, useCaseId, type: d.type, title: d.title, note: d.note ?? null, openedOn: toDate(d.openedOn), reopensId: d.reopens ?? null, openedById: a.userId },
@@ -137,16 +142,33 @@ export function openBlocker(a: Actor, useCaseId: string, d: OpenBlockerDraft): P
   });
 }
 
-/** ALREADY_RESOLVED is reported alone (D-056); otherwise the engine's date codes for the blocker as resolved. */
+/** ALREADY_RESOLVED is reported alone (D-056); otherwise the engine's date codes for the blocker as resolved (D-095). */
+const RESOLVE_CODES: readonly BlockerCode[] = ['BAD_DATE', 'RESOLVED_BEFORE_OPENED', 'RESOLVED_IN_FUTURE'];
 export function resolveBlocker(a: Actor, useCaseId: string, blockerId: string, resolvedOn: Day): Promise<Result<BlockerCode | 'ALREADY_RESOLVED'>> {
-  return onUseCase(a, useCaseId, async (tx, uc, h) => {
+  return onUseCase(a, useCaseId, async (tx, uc, h, day) => {
     if (!mayWrite(a, uc)) throw new NotAllowed('blocker.resolve');
     const b = h.blockers.find((x) => x.id === blockerId) ?? notFound();
     if (b.resolvedOn) return { ok: false as const, codes: ['ALREADY_RESOLVED' as const] };
-    const codes = checkBlocker({ ...b, resolvedOn, reopens: null }, rules.types, h.blockers).filter((c) => c === 'BAD_DATE' || c === 'RESOLVED_BEFORE_OPENED');
+    const codes = checkBlocker({ ...b, resolvedOn, reopens: null }, rules.types, h.blockers, day).filter((c) => RESOLVE_CODES.includes(c));
     if (codes.length) return { ok: false as const, codes };
     await tx.blocker.update({ where: { id: blockerId }, data: { resolvedOn: toDate(resolvedOn), resolvedById: a.userId } });
     await audit(a, 'blocker.resolved', target(useCaseId, { useCaseId, blockerId, resolvedOn }), tx);
+    return { ok: true as const, id: blockerId };
+  });
+}
+
+/**
+ * D-091: a blocker's type is a current fact, like owner and sponsor (D-034); past views use today's type. Open or
+ * resolved; a type that has left the taxonomy can be moved to one that has not. The current type writes nothing.
+ */
+export function changeBlockerType(a: Actor, useCaseId: string, blockerId: string, type: string): Promise<Result<'UNKNOWN_BLOCKER_TYPE'>> {
+  return onUseCase(a, useCaseId, async (tx, uc, h) => {
+    if (!mayWrite(a, uc)) throw new NotAllowed('blocker.type');
+    const b = h.blockers.find((x) => x.id === blockerId) ?? notFound(); // D-072
+    if (!rules.types.types.some((t) => t.id === type)) return { ok: false as const, codes: ['UNKNOWN_BLOCKER_TYPE' as const] };
+    if (b.type === type) return { ok: true as const, id: blockerId };
+    await tx.blocker.update({ where: { id: blockerId }, data: { type } });
+    await audit(a, 'blocker.type_changed', target(useCaseId, { useCaseId, blockerId, from: b.type, to: type }), tx);
     return { ok: true as const, id: blockerId };
   });
 }
@@ -204,6 +226,7 @@ export function recordTraining(a: Actor, useCaseId: string, entryId: string, tra
   return onUseCase(a, useCaseId, async (tx, uc, _h, day) => {
     const r = await rosterRow(tx, useCaseId, entryId);
     if (!mayWrite(a, uc) && r.userId !== a.userId) throw new NotAllowed('roster.training');
+    if (r.removedOn) return { ok: false as const, codes: ['ALREADY_REMOVED' as const] }; // D-095: reported alone (D-055)
     if (r.trainedOn) return { ok: false as const, codes: ['ALREADY_TRAINED' as const] };
     const codes = checkRosterEntry({ ...asDraft(r), trainedOn }, day);
     if (codes.length) return { ok: false as const, codes };
@@ -227,7 +250,7 @@ async function decide(tx: Tx, a: Actor, useCaseId: string, d: Decision) {
 /** A person's click on the check-in summary. The summary is recomputed here as of today, never taken from the form. */
 export function decideSummary(a: Actor, useCaseId: string, decision: 'accepted' | 'declined'): Promise<Result<never>> {
   return onUseCase(a, useCaseId, async (tx, uc, h, day) => {
-    if (!mayWrite(a, uc) && uc.sponsorId !== a.userId) throw new NotAllowed('assist.decide');
+    if (!mayWrite(a, uc)) throw new NotAllowed('assist.decide'); // D-094: owner and lead only, not the sponsor
     const s = assistSummary(h.checkIns, day, assistModel);
     return { ok: true as const, id: await decide(tx, a, useCaseId, { kind: 'summary', source: s.source, output: s.value, decision }) };
   });

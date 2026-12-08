@@ -10,6 +10,8 @@ test('sponsor: read, open a blocker, no stage change', async ({ page }) => {
   await expect(page.getByText("Read only: only this use case's owner or a lead can change it.")).toBeVisible();
   await expect(page.getByRole('button', { name: 'Change stage' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Record check-in' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Accept summary' })).toHaveCount(0); // D-094
+  await expect(page.getByRole('button', { name: 'Change type' })).toHaveCount(0); // D-091: owner and lead only
 
   await page.getByRole('combobox', { name: 'Type', exact: true }).selectOption({ label: 'People' });
   await page.getByLabel('Title').last().fill('Planners were not told the draft exists');

@@ -37,7 +37,7 @@ export const changeStage = orgAction(
 
 export const recordCheckIn = orgAction(
   null,
-  z.object({ useCaseId: ref('useCase'), periodStart: day, periodEnd: day, activeCount: count, note: z.string().default(''), supersedes: orNone(ref('checkIn')) }),
+  z.object({ useCaseId: ref('useCase'), periodStart: day, periodEnd: day, activeCount: count, note: z.string().max(svc.NOTE_BOUNDARY_MAX).default(''), supersedes: orNone(ref('checkIn')) }),
   async (ctx, { useCaseId, ...d }) => done(ctx, useCaseId, await svc.recordCheckIn(actor(ctx), useCaseId, d), 'Check-in recorded.'),
 );
 
@@ -54,6 +54,10 @@ export const openBlocker = orgAction(
   }),
   async (ctx, { useCaseId, assistShown, ...d }) =>
     done(ctx, useCaseId, await svc.openBlocker(actor(ctx), useCaseId, { ...d, note: d.note || null, assistShown: !!assistShown }), 'Blocker opened.'),
+);
+
+export const changeBlockerType = orgAction(null, z.object({ useCaseId: ref('useCase'), blockerId: ref('blocker'), type: z.string().max(64) }), async (ctx, i) =>
+  done(ctx, i.useCaseId, await svc.changeBlockerType(actor(ctx), i.useCaseId, i.blockerId, i.type), 'Blocker type changed.'),
 );
 
 export const resolveBlocker = orgAction(null, z.object({ useCaseId: ref('useCase'), blockerId: ref('blocker'), resolvedOn: day }), async (ctx, i) =>

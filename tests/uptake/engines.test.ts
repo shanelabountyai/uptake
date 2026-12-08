@@ -2,7 +2,7 @@
 // and from D-044/D-045, not from a worked-example row. Golden rows live in fixtures/golden/ only.
 import { describe, expect, it } from 'vitest';
 import { bps, floorDiv, formatBps } from '@/lib/uptake/int';
-import { STAGES, type CheckIn, type History, type Stage } from '@/lib/uptake/history';
+import { STAGES, type Blocker, type CheckIn, type History, type Stage } from '@/lib/uptake/history';
 import { checkTransition, type TransitionCode } from '@/lib/uptake/lifecycle';
 import { checkCheckIn, type CheckInDraft } from '@/lib/uptake/checkin';
 import { checkBlocker, type BlockerDraft } from '@/lib/uptake/blocker';
@@ -117,13 +117,13 @@ describe('check-in refusals (PRD §5.2), one per code', () => {
   });
 });
 
-describe('blocker refusals (PRD §7, D-044), one per code', () => {
-  const existing = [
+describe('blocker refusals (PRD §7, D-044, D-095), one per code', () => {
+  const existing: Blocker[] = [
     { id: 'b1', type: 'data', title: 'Old', openedOn: '2026-10-01', resolvedOn: '2026-11-01' },
     { id: 'b2', type: 'data', title: 'Open', openedOn: '2026-10-01' },
   ];
   const good: BlockerDraft = { type: 'people', title: 'No time to try it', openedOn: '2026-12-01' };
-  const check = (d: Partial<BlockerDraft>) => checkBlocker({ ...good, ...d }, types, existing);
+  const check = (d: Partial<BlockerDraft>, more: Blocker[] = []) => checkBlocker({ ...good, ...d }, types, [...existing, ...more], '2026-12-07');
 
   it('a valid draft has no code', () => expect(check({})).toEqual([]));
   it('BAD_DATE alone', () => expect(check({ openedOn: '2026-13-01', type: 'nope', title: '' })).toEqual(['BAD_DATE']));
@@ -140,6 +140,20 @@ describe('blocker refusals (PRD §7, D-044), one per code', () => {
     expect(check({ reopens: 'b1' })).toEqual([]);
   });
   it('all that apply, in order', () => expect(check({ type: 'x', title: '', reopens: 'b9' })).toEqual(['UNKNOWN_BLOCKER_TYPE', 'TITLE_REQUIRED', 'REOPENS_UNKNOWN']));
+  it('ALREADY_REOPENED (D-092): a resolved blocker is reopened once', () => {
+    expect(check({ reopens: 'b1' }, [{ id: 'b3', type: 'data', title: 'Again', openedOn: '2026-11-10', reopens: 'b1' }])).toEqual(['ALREADY_REOPENED']);
+  });
+  it('OPENED_IN_FUTURE and RESOLVED_IN_FUTURE; today itself is allowed (P1-AC1)', () => {
+    expect(check({ openedOn: '2026-12-08' })).toEqual(['OPENED_IN_FUTURE']);
+    expect(check({ resolvedOn: '2026-12-08' })).toEqual(['RESOLVED_IN_FUTURE']);
+    expect(check({ openedOn: '2026-12-07', resolvedOn: '2026-12-07' })).toEqual([]);
+  });
+  it('every code that applies, in D-095 order', () => {
+    const reopened = [{ id: 'b3', type: 'data', title: 'Again', openedOn: '2026-11-10', reopens: 'b1' }];
+    expect(check({ type: 'x', title: '', openedOn: '2026-12-09', resolvedOn: '2026-12-08', reopens: 'b1' }, reopened)).toEqual([
+      'UNKNOWN_BLOCKER_TYPE', 'TITLE_REQUIRED', 'RESOLVED_BEFORE_OPENED', 'ALREADY_REOPENED', 'OPENED_IN_FUTURE', 'RESOLVED_IN_FUTURE',
+    ]);
+  });
 });
 
 describe('adoption: tie-breaks and the null fields (PRD §8; D-045c: no golden row covers these)', () => {

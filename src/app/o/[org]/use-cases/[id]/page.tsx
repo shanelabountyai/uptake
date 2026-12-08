@@ -168,7 +168,7 @@ export default async function UseCasePage({ params, searchParams }: { params: Pr
       <section aria-labelledby="summary-h">
         <h3 id="summary-h">Summary of the notes (suggestion, from the {summary.source === 'fake' ? 'fake model' : 'template, no model'})</h3>
         <p>{summary.value}</p>
-        {canBlock && (
+        {canWrite && (
           <ActionForm action={bind(act.decideSummary)}>
             {hidden}
             <button type="submit" name="decision" value="accepted">Accept summary</button>{' '}
@@ -183,10 +183,20 @@ export default async function UseCasePage({ params, searchParams }: { params: Pr
           <li key={b.id}>
             <strong>{typeLabel(b.type)}</strong>: {b.title} (opened {fromDate(b.openedOn)}{b.resolvedOn ? `, resolved ${fromDate(b.resolvedOn)}` : ', open'})
             {b.note && <> · {b.note}</>}
+            {canWrite && (
+              <ActionForm action={bind(act.changeBlockerType)}>
+                {hidden}<input type="hidden" name="blockerId" value={b.id} />
+                <label>Type of “{b.title}” <select name="type" defaultValue={b.type} required>
+                  {!rules.types.types.some((t) => t.id === b.type) && <option value={b.type} disabled>{b.type} (no longer in the taxonomy)</option>}
+                  {rules.types.types.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
+                </select></label>
+                <button type="submit">Change type</button>
+              </ActionForm>
+            )}
             {canWrite && !b.resolvedOn && (
               <ActionForm action={bind(act.resolveBlocker)}>
                 {hidden}<input type="hidden" name="blockerId" value={b.id} />
-                <label>Resolved on <input name="resolvedOn" type="date" defaultValue={asOf} required /></label>
+                <label>Resolved on <input name="resolvedOn" type="date" defaultValue={asOf} max={asOf} required /></label>
                 <button type="submit">Resolve “{b.title}”</button>
               </ActionForm>
             )}
@@ -215,10 +225,10 @@ export default async function UseCasePage({ params, searchParams }: { params: Pr
             </select></label>
             <label>Title <input name="title" defaultValue={asked?.title} required maxLength={300} /></label>
             <label>Note <textarea name="note" defaultValue={asked?.note} /></label>
-            <label>Opened on <input name="openedOn" type="date" defaultValue={asOf} required /></label>
+            <label>Opened on <input name="openedOn" type="date" defaultValue={asOf} max={asOf} required /></label>
             <label>Reopens a resolved blocker (optional) <select name="reopens" defaultValue="">
               <option value="">No</option>
-              {uc.blockers.filter((b) => b.resolvedOn).map((b) => <option key={b.id} value={b.id}>{b.title}</option>)}
+              {uc.blockers.filter((b) => b.resolvedOn && !uc.blockers.some((x) => x.reopensId === b.id)).map((b) => <option key={b.id} value={b.id}>{b.title}</option>)}
             </select></label>
             <button type="submit">Open blocker</button>
           </ActionForm>
