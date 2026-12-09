@@ -11,6 +11,13 @@ Not deployed. Nothing here is a release to anyone; this file records where the c
 | Cost review | `docs/uptake/DECISIONS.md` D-086 | 2026-12-07 |
 | Demo script | `docs/DEMO.md` | 2026-12-07 |
 
+## Closure refresh (2026-12-08, after PRD-01 to PRD-03)
+
+- Brief facts updated in place to commit `52849a2`; same URL.
+- Demo script: setup commands run, stops walked in a headless browser (stop 4's refusals included); one fix, the check-in note is required.
+- LinkedIn drafts and cost review (D-086): unchanged, not re-read.
+- Gate: `TZ=America/Chicago npm test` `Tests 1813 passed | 26 skipped (1839)`; `npm run test:uptake` `Tests 1360 passed (1360)`; `npm run test:e2e` `22 passed`; `uptake:eval` `63/63`; `uptake:lint` and `fixtures:check` 0 problems.
+
 ## Gate at the brief (2026-12-07, local Postgres `uptake_test`)
 
 - `TZ=America/Chicago npm test`: `Test Files 57 passed (57)`, `Tests 1797 passed | 26 skipped (1823)`, exit 0

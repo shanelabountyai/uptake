@@ -55,7 +55,7 @@ All of them are invented, on `example.com`. Priya is TOTP-enrolled with the temp
 **4. Marcus: the owner's loop.** Sign out, go back to `/demo`, sign in as Marcus, then *Use cases* → *Quote follow-up drafts*.
 - Add two people to the roster, then move it to *Pilot*.
 - Try *Scaling* straight away. It is refused: *Record a fresh check-in by the owner first.* (`CHECKIN_REQUIRED`).
-- Record a check-in with a count of 3. It is refused, and the message names the roster size (AC-12). Change the count to 1 and submit again: the page shows 50.0% (1 of 2).
+- Record a check-in with a period, a count of 3 and a note (the note is required). It is refused, and the message names the roster size (AC-12). Change the count to 1 and submit again: the page shows 50.0% (1 of 2).
 - Open a blocker. Type a title and click *Suggest a type* first: the suggestion says which source made it (fake model or template). Nothing is applied until you choose a type.
 
 **5. Dana: the sponsor.** Sign in as Dana and open *Demand forecast drafts*. The page reads *Read only* and has no stage or check-in form, but she can open a blocker.

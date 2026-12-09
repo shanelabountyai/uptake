@@ -1,5 +1,18 @@
 # NEXT
 
+## ▶ 2026-12-08 (local, attended, Claude Sonnet 5.5): closure refreshed on branch `closure`
+
+**Open item for the next session: PRD-04** ([`docs/uptake/prds/PRD-04-deploy.md`](docs/uptake/prds/PRD-04-deploy.md), D-096), only on Shane's go: it creates hosting. Its new scope wording must be shown to Shane before anything is created, and D-096 leaves two questions open (how the demo stays current; whether the `/api/cron` entry stays).
+
+- PRD-03 (#10) and #11 are merged. PR #8 (five-lens findings, draft) is still open.
+- Closure artifacts already existed (2026-12-07). Refreshed: brief, README status and counts, demo script (check-in note is required). Details in `docs/RELEASE_NOTES.md`.
+- `AGENTS.md` is untracked (written by `next dev`).
+
+### You:
+
+1. **You:** review and merge the closure draft pull request.
+2. **You:** decide on PR #8, and whether to start PRD-04.
+
 ## ▶ 2026-12-08 (local, attended, Claude Sonnet 5.5): PRD-03 built on branch `prd-03`
 
 **Open item for the next session: none.** The three review PRDs are built. PRD-03 R10 (one blocker form, no text in the URL) is optional and not built (D-100); build it only if Shane asks.
