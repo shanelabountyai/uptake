@@ -1,5 +1,19 @@
 # NEXT
 
+## ▶ 2026-12-08 (local, attended, Claude Opus 5.5): PRD-04 deploy prep on branch `prd-04` (PR #13)
+
+**Open item: PRD-04, hosting steps.** Nothing has been created yet. Order: merge #12, then #13, then create the Neon project `uptake` (us-east-1, Postgres 17), then fill `.env.hosted`, run `db:migrate:hosted` and `seed:hosted`, create the Vercel project `uptake` (root `.`) with its Production variables, add the Cloudflare A record and run `vercel domains add`, then apply D-102's scope text and update the port-table row in one commit. Then the cost review row and a one-week baseline.
+
+- Decided: D-101 (manual reseed, cron stays daily), D-102 (scope wording), D-103 (password gate ported, ignore script, hosted scripts).
+- `.env.hosted` exists, gitignored, values empty except `ALLOW_CLOUD_DB=1` and `APP_URL`.
+- Gate: 1817 tests passed and 26 skipped, exit 0; eval 63/63; drift clean. e2e was not run locally (CI runs it).
+
+### You:
+
+1. **You:** merge #12, then #13 once CI is green.
+2. **You:** after the Neon project exists, paste the values into `.env.hosted`: DATABASE_URL, DIRECT_URL, POOLED_FOR_VERCEL_DATABASE_URL, AUTH_SECRET, CRON_SECRET, DEMO_ACCESS_PASSWORD.
+3. **You:** add the Cloudflare A record `uptake` (DNS-only) when the Vercel domain step asks for it.
+
 ## ▶ 2026-12-08 (local, attended, Claude Sonnet 5.5): closure refreshed on branch `closure`
 
 **Open item for the next session: PRD-04** ([`docs/uptake/prds/PRD-04-deploy.md`](docs/uptake/prds/PRD-04-deploy.md), D-096), only on Shane's go: it creates hosting. Its new scope wording must be shown to Shane before anything is created, and D-096 leaves two questions open (how the demo stays current; whether the `/api/cron` entry stays).
