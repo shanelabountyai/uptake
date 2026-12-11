@@ -2,7 +2,8 @@
 // and from D-044/D-045, not from a worked-example row. Golden rows live in fixtures/golden/ only.
 import { describe, expect, it } from 'vitest';
 import { bps, floorDiv, formatBps } from '@/lib/uptake/int';
-import { STAGES, type Blocker, type CheckIn, type History, type Stage } from '@/lib/uptake/history';
+import { STAGES, snapshotAt, type Blocker, type CheckIn, type History, type Stage } from '@/lib/uptake/history';
+import { daysSinceOwnerCheckin, evaluateStall } from '@/lib/uptake/stall';
 import { checkTransition, type TransitionCode } from '@/lib/uptake/lifecycle';
 import { checkCheckIn, type CheckInDraft } from '@/lib/uptake/checkin';
 import { checkBlocker, type BlockerDraft } from '@/lib/uptake/blocker';
@@ -185,5 +186,30 @@ describe('summary template (PRD §10)', () => {
       '2026-12-07', cut,
     );
     expect(s).toBe('2 check-in(s) from 2026-11-15 to 2026-11-30. Latest: 3 reported active. Latest note: "Illustrative note."');
+  });
+});
+
+describe('days since the owner check-in (PRD §9 item 2, D-045(b); five-lens 2026-12-07 item 3, D-104)', () => {
+  const h = (stageChanges: History['stageChanges'], checkIns: CheckIn[]): History => ({
+    ownerNamed: true, sponsorNamed: true, stageChanges, roster: [], checkIns, blockers: [],
+  });
+  it('counts from the last owner check-in, not from a later stage change', () => {
+    const hist = h(
+      [{ to: 'pilot', effectiveOn: '2026-08-01', sequence: 1 }, { to: 'stalled', effectiveOn: '2026-11-25', sequence: 2 }],
+      [ci('c1', '2026-08-31', 3, '2026-09-01')],
+    );
+    const snap = snapshotAt(hist, '2026-12-07')!;
+    expect(daysSinceOwnerCheckin(snap, '2026-12-07')).toBe(97);
+    expect(evaluateStall(snap, '2026-12-07', limits).daysSinceCheckinRef).toBe(12); // the stall rule's reference, unchanged
+  });
+  it('is null, not the days in stage, when the owner has never checked in; a non-owner check-in does not count', () => {
+    const hist = h([{ to: 'in_use', effectiveOn: '2026-03-01', sequence: 1 }], [ci('c1', '2026-11-30', 3, '2026-12-01', { byOwner: false })]);
+    const snap = snapshotAt(hist, '2026-12-07')!;
+    expect(daysSinceOwnerCheckin(snap, '2026-12-07')).toBeNull();
+    expect(evaluateStall(snap, '2026-12-07', limits).daysInStage).toBe(281);
+  });
+  it('ignores an owner check-in recorded after the day', () => {
+    const hist = h([{ to: 'pilot', effectiveOn: '2026-08-01', sequence: 1 }], [ci('c1', '2026-09-30', 3, '2026-10-01'), ci('c2', '2026-12-09', 3, '2026-12-10')]);
+    expect(daysSinceOwnerCheckin(snapshotAt(hist, '2026-12-07')!, '2026-12-07')).toBe(67);
   });
 });

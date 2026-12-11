@@ -20,3 +20,12 @@ export function evaluateStall(snap: Snapshot, today: Day, limits: StallLimits): 
   if (rule.stage_days !== null && daysInStage > rule.stage_days) reasons.push('STALE_STAGE');
   return { flagged: reasons.length > 0, reasons, daysSinceCheckinRef, daysInStage };
 }
+
+/**
+ * Days since the owner's last check-in known as of today, or null when the owner has never checked in (PRD §9 item 2,
+ * D-045(b)). Not the stall rule's reference day: that one also resets on a stage change (`daysSinceCheckinRef`).
+ */
+export function daysSinceOwnerCheckin(snap: Snapshot, today: Day): number | null {
+  const latest = snap.ownerCheckinDays[snap.ownerCheckinDays.length - 1];
+  return latest === undefined ? null : daysBetween(latest, today);
+}

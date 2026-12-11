@@ -51,7 +51,7 @@ export default async function Portfolio({ params }: { params: Promise<{ org: str
                 <td>{names.name(v.sponsorId)}</td>
                 <td>{STAGE_LABEL[v.stage]}</td>
                 <td className="num">{v.stall?.daysInStage ?? '—'}</td>
-                <td className="num">{v.stall?.daysSinceCheckinRef ?? '—'}</td>
+                <td className="num">{v.daysSinceOwnerCheckin ?? '—'}</td>
                 <td><StallStatus view={v} /></td>
                 <td>{v.openBlockerTypes.length ? v.openBlockerTypes.map(label).join(', ') : 'none: untagged'}</td>
                 <td className="num"><Rate bps={v.adoption.adoption_bps} /></td>
