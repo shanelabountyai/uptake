@@ -6,6 +6,8 @@
 
 The demo runs on your laptop against the local test database (`uptake_test`, from `.env.test`). Nothing is hosted.
 
+From a fresh clone, first do the steps in `README.md` ("From a fresh clone") up to `npm run db:setup`: Node 22, Postgres 17, `npm ci`.
+
 ```bash
 npm run seed:demo:test              # builds Acme, Globex and Quillfeather Supply; prints the demo accounts
 DEMO_MODE=1 npm run dev:test        # http://localhost:9200
@@ -47,7 +49,7 @@ All of them are invented, on `example.com`. Priya is TOTP-enrolled with the temp
 **2. Priya: Portfolio.** Click *Portfolio*.
 - Pooled adoption, followed straight away by the counts it leaves out, each in words with its code in small type. *Say:* "It's a ratio of sums over the use cases with a fresh report. It never averages rates, and it never hides what it couldn't count."
 - *Stuck (4)*: supplier triage, forecast, contract search, pick lists. Each row says in words why, with the days and the limit; contract search reads *Stuck: declared stalled*.
-- *Blockers by type*. *Say:* "This is where you see whether you're stuck on people and process or on technology. That's my thesis, and the view lets you check it in your own data rather than take my word."
+- *Blockers by type*. *Say:* "This counts the open blockers on stuck use cases by the type people tagged them with. My position is that pilots stall on people and process more than on technology; this view does not test that, it shows what was written down."
 - The pick-list row has no open blocker. *Say:* "That's the meeting agenda: stuck, and nobody has written down why."
 
 **3. Priya: a use case.** Open *Warehouse pick-list summaries*. Show the stall rule line (*Stuck: flagged*, *No business owner named*) and the history at the bottom. *Say:* "Nothing on this page is stored as a flag. It's worked out on every read."
