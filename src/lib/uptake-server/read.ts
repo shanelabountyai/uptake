@@ -6,7 +6,7 @@ import type { Day } from '@/lib/uptake/days';
 import { snapshotAt, type History, type Stage } from '@/lib/uptake/history';
 import { formatBps } from '@/lib/uptake/int';
 import { isStuck, portfolioRollup, type Rollup } from '@/lib/uptake/rollup';
-import { evaluateStall, type StallResult } from '@/lib/uptake/stall';
+import { daysSinceOwnerCheckin, evaluateStall, type StallResult } from '@/lib/uptake/stall';
 import { loadAll } from './history';
 import { ROLLUP_LABEL } from './messages';
 import { rules } from './rules';
@@ -18,6 +18,8 @@ export type UseCaseView = {
   ownerId: string | null;
   sponsorId: string | null;
   stall: StallResult | null;
+  /** Days since the owner's last check-in as of the day; null when there is none (shown as `—`). */
+  daysSinceOwnerCheckin: number | null;
   stuck: boolean;
   adoption: Adoption;
   openBlockerTypes: string[];
@@ -34,6 +36,7 @@ export function viewOf(uc: { id: string; name: string; stage: string; businessOw
     ownerId: uc.businessOwnerId,
     sponsorId: uc.sponsorId,
     stall,
+    daysSinceOwnerCheckin: snap ? daysSinceOwnerCheckin(snap, asOf) : null,
     stuck: isStuck({ stage, reasons: stall?.reasons ?? [] }),
     adoption: adoptionOf(h, asOf, rules.limits),
     openBlockerTypes: snap?.openBlockers.map((b) => b.type) ?? [],

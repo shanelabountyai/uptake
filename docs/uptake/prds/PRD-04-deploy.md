@@ -41,7 +41,7 @@ Record keep, slow down or off, with a restore note for each:
 - Neon compute and `suspend_timeout`
 - LLM calls (none: the fake model stays)
 
-Record a baseline from `vercel usage` and `neonctl projects get` one week after launch.
+Record a baseline from `vercel usage` and `neonctl projects get` one week after the first deploy.
 
 ## Out of scope
 

@@ -1,5 +1,38 @@
 # NEXT
 
+## ▶ 2026-12-11 (cloud, unattended scheduled run, Claude Opus 5.5): five-lens fixes on branch `fix/five-lens-2026-12-11`
+
+**Open item: Shane's decisions on the second five-lens review (PR #8)**, listed below; nothing else is queued. PRD-04's hosting steps (the entry below) are unchanged.
+
+### Built
+
+- **Must-fix 3 (portfolio column):** "Days since owner check-in" shows days since the owner's last check-in, `—` when none (D-104a). Helper `daysSinceOwnerCheckin` in `stall.ts`; 3 engine tests.
+- **Must-fix 4 (README):** uptake's own front page; template README moved to `docs/foundation/TEMPLATE-README.md` (D-104c).
+- **Must-fix 1 (leftovers):** already done at the tip by Shane (`f93a951`, `audit/` and `CLONES.md`); D-104b records it.
+- Should-fix, small: DEMO.md thesis line and fresh-clone pointer; PRD-04 "first deploy"; landing heading "uptake" (D-104d).
+
+### Gate, as printed (cloud container, Node 22.23.5)
+
+| Command | Result |
+|---|---|
+| `npm ci` | exit 1: `prisma generate` got `403 Forbidden` fetching the engine checksum from `binaries.prisma.sh` (proxy allowlist). `node_modules` installed, no Prisma client |
+| `npm run test:uptake` | `Test Files  6 passed (6)`, `Tests  1363 passed (1363)` (main: 1360) |
+| `npm run uptake:eval` | `uptake:eval: 63/63 golden cases pass` |
+| `npm run uptake:lint` / `fixtures:check` | `12 files, 0 problems` / `6 files, 0 problems` |
+| `npm run lint` | `✖ 1 problem (0 errors, 1 warning)` (the old `org-hooks.ts` warning) |
+| `npm run typecheck` | exit 2, 220 `error TS` lines, all following from the missing Prisma client; the same 220 on `main` |
+| `npm run foundation:drift` | `fatal: bad revision 'v1.7.0'` (tag not in this clone); CI's `uptake` job runs it |
+| `npm test`, `npm run build`, `npm run test:e2e` | not run: need the Prisma client and Postgres. CI is the gate |
+
+### You:
+
+1. **You:** review and merge the "Five-lens fixes 2026-12-11" draft PR (or let D-009 merge it when green).
+2. **You:** decide RLS (review item 6): set the repo variable `RLS_ENFORCE=1` so CI runs the enforce leg, or a D- row saying application-level isolation only. Needed before the hosted demo.
+3. **You:** decide PRD-03 R10 (item 7, one blocker form, no text in the URL), which D-100 left unbuilt, before the link is sent.
+4. **You:** decide item 11 (may a correction change its period?): a refusal code needs a D- row first.
+5. **You:** write the README's "how this was built" paragraph and add screenshots; decide whether to remove `spikes/` and the other template documents, and whether to rewrite history for `audit/`.
+6. **You:** close PR #8 when you have read the table in the new PR.
+
 ## ▶ 2026-12-08 (local, attended, Claude Opus 5.5): PRD-04 deploy prep on branch `prd-04` (PR #13)
 
 **Open item: PRD-04, hosting steps.** Nothing has been created yet. Order: merge #12, then #13, then create the Neon project `uptake` (us-east-1, Postgres 17), then fill `.env.hosted`, run `db:migrate:hosted` and `seed:hosted`, create the Vercel project `uptake` (root `.`) with its Production variables, add the Cloudflare A record and run `vercel domains add`, then apply D-102's scope text and update the port-table row in one commit. Then the cost review row and a one-week baseline.
