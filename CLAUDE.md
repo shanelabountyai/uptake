@@ -1,6 +1,6 @@
 # CLAUDE.md — uptake
 
-AI Adoption Tracker: an organisation tracks each AI use case or pilot with a named business owner and sponsor, a stage, the people meant to use it, training completed, hand-entered usage check-ins and blockers tagged by type; a stall rule with limits held as data flags a use case whose owner has gone quiet or whose stage has not moved; a portfolio view shows what is stuck and what kind of blocker sits on it. A learning and portfolio project by Lab Intelligence (Shane LaBounty). **Synthetic data only. Counts are entered by hand, never scraped. Any AI assist is a fake model with a template fallback, permanently. Not deployed.** Keep the scope-honesty block from `docs/uptake/PRD.md` verbatim in `README.md`.
+AI Adoption Tracker: an organisation tracks each AI use case or pilot with a named business owner and sponsor, a stage, the people meant to use it, training completed, hand-entered usage check-ins and blockers tagged by type; a stall rule with limits held as data flags a use case whose owner has gone quiet or whose stage has not moved; a portfolio view shows what is stuck and what kind of blocker sits on it. A learning and portfolio project by Lab Intelligence (Shane LaBounty). **Synthetic data only. Counts are entered by hand, never scraped. Any AI assist is a fake model with a template fallback, permanently. Hosted only as a password-protected demo (D-102).** Keep the scope-honesty block from `docs/uptake/PRD.md` verbatim in `README.md`.
 
 Read first, in order: `NEXT.md` (session state; the top section is the latest run), `docs/uptake/DECISIONS.md` (authoritative; outranks the PRD), `docs/uptake/PRD.md` (what), `docs/uptake/IMPLEMENTATION_PLAN.md` (phases and gates), the current phase plan (`docs/uptake/PHASE-1-PLAN.md`). If `NEXT.md` has no open item, say so and stop.
 
@@ -9,7 +9,7 @@ Read first, in order: `NEXT.md` (session state; the top section is the latest ru
 1. **No invented numbers.** No statistics, benchmarks, adoption rates, failure rates, market sizes, customer counts or percentages unless a command in this repository printed them, and then with the command. **Never cite an industry figure about AI pilot failure.** A value chosen for an example or a limit is labelled illustrative.
 2. **No testimonials, logos, quotes or claims of use.** Nobody has used this.
 3. **Synthetic data only.** Invented people and companies; addresses on `example.com`. Never paste a real name, company, address or export into the repository, a fixture or a test.
-4. **Not deployed.** Never write "live", "launched", "in production", "customers" or "users" about uptake. Do not create hosting projects, accounts, domains, environment variables or secrets. `.env.example` holds names only.
+4. **A password-protected demo, synthetic data only.** Hosted at `uptake.labintelligence.co` behind a shared password (D-096); its database holds the Quillfeather demo on purpose. Never write "live", "launched", "in production", "customers" or "users" about uptake. Create no hosting project, account, domain, environment variable or secret beyond the ones D-102 and D-105 name. `.env.example` holds names only.
 5. **Fakes stay fakes.** No provider SDK, no AI SDK, no model client, no API key, no model call: not locally, not in CI, not in a test. The assist's only adapter is the fake; the template fallback needs no model.
 6. **Counts are typed by a person.** No scraper, log reader, usage import or ingestion endpoint is ever added. No uptake write is exposed through the foundation's `apikeys` module.
 7. **Say what a number means.** "N golden cases pass" is a fact. "Adoption is 66.6%" is a reported count over a hand-kept roster, and the page says so. Never write that the stall rule finds failing pilots or that the thesis is shown.
@@ -58,7 +58,7 @@ Read first, in order: `NEXT.md` (session state; the top section is the latest ru
 - Cloud builds of LLM phases use a fake model and a template fallback, no API key.
 - No invented numbers, metrics or testimonials. Briefs carry an "At a glance" block: who it is for, what was decided and what was left out, the complete journey, why someone comes back in week three, and design.
 - Build-log repos are public by default. Whether uptake is on the Nightly PR merge loop scan list is unverified.
-- **Not a production repo.** Merging `main` deploys nothing: `vercel.json` came with the template and no hosting project exists for uptake (none was created; whether one is linked cannot be checked from the cloud).
+- **Merging `main` rebuilds the hosted demo** (Vercel project `uptake`, production branch `main`), unless `scripts/vercel-ignore.sh` finds only `docs/` or `*.md` changes. Previews never build. Schema changes reach the hosted database only through `npm run db:migrate:hosted`, by hand (D-101, D-105).
 
 ## Stack
 

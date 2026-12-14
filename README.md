@@ -2,7 +2,7 @@
 
 **uptake: AI Adoption Tracker.** An organisation tracks each AI use case or pilot with a named business owner and sponsor, its stage (idea, pilot, scaling, in use, stalled, retired), the people meant to use it, the training they have completed, usage check-ins the owner enters by hand, and blockers tagged by type (people, process, data, technology, policy). A stall rule, with its limits held as data, flags a use case that has had no owner check-in or no stage change for too long. A portfolio view shows where adoption is stuck and what is blocking it. The thesis it is built around is Shane's, and it is a thesis, not a measured finding: AI implementations fail on people and process gaps, not technology.
 
-> **Scope and honesty.** uptake is a learning and portfolio project by Lab Intelligence (Shane LaBounty). **It is not deployed, and no organisation has used it.** All data is synthetic: invented people and companies, `example.com` addresses. Every usage count is typed in by a person; nothing is scraped, read from a tool's logs or measured by uptake. The adoption measure and the stall flag are integer arithmetic on what people entered, under limits held as data. They do not show that a tool is used well, that a use case is worth its cost, or why a pilot stalled. Every limit, threshold and example value is illustrative: none is a benchmark, an industry figure or a recommendation. Any AI assist runs behind a fake model with a template fallback: this repository holds no API key and makes no model call. uptake shares no code and no data with Lab Intelligence's Stalled-Pilot Diagnostic.
+> **Scope and honesty.** uptake is a learning and portfolio project by Lab Intelligence (Shane LaBounty). **A password-protected demo is hosted at `uptake.labintelligence.co`. It holds synthetic data only, and no organisation has used it.** All data is synthetic: invented people and companies, `example.com` addresses. Every usage count is typed in by a person; nothing is scraped, read from a tool's logs or measured by uptake. The adoption measure and the stall flag are integer arithmetic on what people entered, under limits held as data. They do not show that a tool is used well, that a use case is worth its cost, or why a pilot stalled. Every limit, threshold and example value is illustrative: none is a benchmark, an industry figure or a recommendation. Any AI assist runs behind a fake model with a template fallback: this repository holds no API key and makes no model call. uptake shares no code and no data with Lab Intelligence's Stalled-Pilot Diagnostic.
 
 ## Who it is for
 
@@ -15,7 +15,8 @@ three, design) is in [`docs/uptake/PRD.md`](docs/uptake/PRD.md).
 ## Status
 
 **2026-12-11:** Phases 0 to 4 built, then the review PRDs PRD-01 to PRD-03. PRD-04's preparation is merged (a password
-gate in `src/proxy.ts`, hosted migrate and seed scripts; D-103), but no hosting project exists yet: not deployed.
+gate in `src/proxy.ts`, hosted migrate and seed scripts; D-103). **2026-12-14:** a password-protected demo is hosted at
+`uptake.labintelligence.co` (Vercel project `uptake`, Neon project `uptake`; D-102, D-105). Synthetic data only.
 
 | Document | What it holds |
 |---|---|

@@ -1,10 +1,10 @@
 # uptake demo script
 
-**Synthetic data only. Not deployed. Counts are typed in by hand. The AI assist is a fake model with a template fallback.** Read the scope block in `README.md` before showing this to anyone. It is also the first thing the demo shows.
+**Synthetic data only. Hosted only as a password-protected demo. Counts are typed in by hand. The AI assist is a fake model with a template fallback.** Read the scope block in `README.md` before showing this to anyone. It is also the first thing the demo shows.
 
 ## Before you start
 
-The demo runs on your laptop against the local test database (`uptake_test`, from `.env.test`). Nothing is hosted.
+The demo runs on your laptop against the local test database (`uptake_test`, from `.env.test`), or at `https://uptake.labintelligence.co`: any username, the shared password from your password manager (`DEMO_ACCESS_PASSWORD`; Vercel holds it as a sensitive value and cannot show it back). The hosted demo is reseeded by hand: `npm run seed:hosted` with `.env.hosted` filled (D-101).
 
 From a fresh clone, first do the steps in `README.md` ("From a fresh clone") up to `npm run db:setup`: Node 22, Postgres 17, `npm ci`.
 
@@ -73,7 +73,7 @@ All of them are invented, on `example.com`. Priya is TOTP-enrolled with the temp
 - **The limits are illustrative.** The 14-day and 90-day limits are examples, not benchmarks.
 - **The assist is a fake.** No model is called, and there is no API key anywhere.
 - **The audit trail shows the day the seed ran.** That is when the rows were written. The dates of fact (effective, recorded, opened) are in each event's detail (D-081).
-- **Not deployed and not used.** There is no hosting project and no customer.
+- **Hosted, but not used.** The password-protected demo holds synthetic data only; no organisation has used it.
 
 ## Troubleshooting
 
