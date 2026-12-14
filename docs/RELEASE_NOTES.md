@@ -1,6 +1,6 @@
 # uptake — release notes
 
-Not deployed. Nothing here is a release to anyone; this file records where the closure artifacts live.
+A password-protected demo is hosted at `uptake.labintelligence.co` (D-102, D-105); synthetic data only. This file records where the closure artifacts live.
 
 ## Closure artifacts
 

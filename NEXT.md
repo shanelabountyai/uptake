@@ -1,5 +1,21 @@
 # NEXT
 
+## ▶ 2026-12-14 (local, attended, Claude Opus 5.5): PRD-04 hosting created, branch `prd-04-live`
+
+**Open item: the one-week cost baseline on 2026-12-21** (D-106): `neonctl projects get summer-resonance-35333812 --org-id org-morning-smoke-06224724 --output json` and `vercel usage --from 2026-12-14 --to 2026-12-21 --group-by project --json`; compare with 712 compute seconds at creation. Nothing else is open in PRD-04.
+
+- PRs #12 and #13 merged (#13 after one re-run: `inv-40-41-apikeys` "121st read" crossed a clock-minute boundary in the fixed-window limiter; template-owned test, flake).
+- Hosted: Neon `uptake` (us-east-1, Postgres 17), migrated 26/26 and seeded; Vercel `uptake`, first deploy of `557a7ef` READY; `uptake.labintelligence.co` answers behind the password (D-105).
+- This branch: D-102's wording applied (README, PRD, CLAUDE.md rule 4, DEMO, RELEASE_NOTES, the org home page's scope block and its e2e assertion), D-105, D-106. The port-table row in `~/.claude/CLAUDE.md` is updated (outside the repo).
+- Gate: typecheck exit 0; eslint on the changed files exit 0; `foundation:drift` clean; `uptake:eval` 63/63; `npm run test:e2e -- e2e/uptake/lead.spec.ts e2e/onboarding.spec.ts` 15 passed, exit 0. The full unit suite was not re-run (no logic changed); CI runs it.
+
+### You:
+
+1. **You:** save `DEMO_ACCESS_PASSWORD` **and `AUTH_SECRET`** in your password manager. Vercel stores both as sensitive and cannot show them back, and a reseed must use the same `AUTH_SECRET` or the demo accounts' TOTP stops working.
+2. **You:** delete `.env.hosted` after that (its own header says so). To reseed later, recreate it from `.env.example` names.
+3. **You:** merge this branch's PR once CI is green. Merging rebuilds the hosted demo with the new scope wording.
+
+
 ## ▶ 2026-12-11 (cloud, unattended scheduled run, Claude Opus 5.5): five-lens fixes on branch `fix/five-lens-2026-12-11`
 
 **Open item: Shane's decisions on the second five-lens review (PR #8)**, listed below; nothing else is queued. PRD-04's hosting steps (the entry below) are unchanged.

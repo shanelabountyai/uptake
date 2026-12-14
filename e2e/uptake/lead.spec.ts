@@ -6,7 +6,7 @@ import { a11y, quill } from './helpers';
 test('lead: create, name owner and sponsor, read the portfolio', async ({ page }) => {
   await quill(page, 'priya');
   await expect(page.getByRole('heading', { name: 'Scope and honesty' })).toBeVisible(); // AC-18: the demo's first page
-  await expect(page.locator('main')).toContainText('It is not deployed, and no organisation has used it.');
+  await expect(page.locator('main')).toContainText('It holds synthetic data only, and no organisation has used it.');
 
   await page.getByRole('navigation').getByRole('link', { name: 'Use cases' }).click();
   const name = `Lead path ${Date.now()}`;
